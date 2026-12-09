@@ -605,6 +605,70 @@
       html[data-bg="spektrum"] #bgCanvas, html[data-bg="kurva"] #bgCanvas{ display:block; }
       html[data-bg="polos"] body{ background:var(--bg); }
       .wrap{ position:relative; z-index:1; }
+
+      /* ===== v3.5: fitur canggih ===== */
+      /* Cek Update cuma tampil di APK; di web/PC disembunyikan (web selalu terbaru) */
+      .apk-only{ display:none !important; }
+
+      /* analisis spektrum otomatis */
+      .analysis-box{ margin-top:14px; border:1px solid var(--line-soft); background:var(--panel-2); border-radius:12px; padding:13px 14px; }
+      .analysis-head{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+      .analysis-head .fx-text b{ font-size:13.5px; display:block; }
+      .analysis-head .fx-text span{ font-size:12px; color:var(--muted); line-height:1.45; display:block; margin-top:2px; max-width:46ch; }
+      .analysis-result{ font-size:13px; line-height:1.6; color:var(--muted); margin:10px 0 0; }
+      .analysis-result:empty{ margin:0; }
+      .analysis-result b{ color:var(--text); }
+
+      /* fine-tuning parametrik */
+      .param-box{ margin-top:16px; border-top:1px solid var(--line-soft); padding-top:14px; }
+      .param-box .fx-text b{ font-size:14px; display:block; }
+      .param-box .fx-text span{ font-size:12px; color:var(--muted); line-height:1.45; display:block; margin-top:2px; }
+      .param-controls{ display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; margin-top:12px; }
+      .param-controls select{
+        font:inherit; font-size:13px; font-weight:700; color:var(--text); background:var(--panel-3);
+        border:1px solid var(--line); border-radius:10px; padding:8px 10px; min-height:38px; cursor:pointer;
+      }
+      .param-controls select:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+      .param-slider{ flex:1 1 150px; min-width:130px; }
+      .param-slider label{ font-size:12px; font-weight:700; color:var(--muted); display:flex; justify-content:space-between; gap:8px; margin-bottom:2px; }
+      .param-slider label .mono{ color:var(--text); }
+      .param-note{ font-size:11.5px; color:var(--faint); margin:9px 0 0; line-height:1.5; }
+
+      /* pintasan preset cepat */
+      .quick-chips{ display:flex; gap:6px; flex-wrap:wrap; flex-basis:100%; }
+      .qchip{
+        border:1px solid var(--line); background:var(--panel-2); color:var(--text); font:inherit; font-size:12px; font-weight:700;
+        border-radius:999px; padding:7px 13px; cursor:pointer; min-height:34px;
+      }
+      .qchip:hover{ border-color:var(--accent); }
+      .qchip[aria-pressed="true"]{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+      .qchip:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+      /* tes pendengaran nada */
+      .tone-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(88px,1fr)); gap:8px; margin-top:14px; }
+      .tone-btn{
+        border:1px solid var(--line); background:var(--panel-2); color:var(--text); font:inherit;
+        border-radius:12px; padding:10px 6px; cursor:pointer; min-height:54px; text-align:center;
+      }
+      .tone-btn b{ display:block; font-size:13.5px; }
+      .tone-btn small{ display:block; font-size:10.5px; color:var(--faint); font-weight:700; margin-top:3px; }
+      .tone-btn.playing{ border-color:var(--accent); background:var(--accent-soft); }
+      .tone-btn.heard{ border-color:var(--accent); }
+      .tone-btn.heard small{ color:var(--accent); }
+      .tone-btn.notheard small{ color:var(--danger); }
+      .tone-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+      .tone-actions{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:14px; }
+      .tone-actions .tp{ font-size:13px; color:var(--muted); line-height:1.5; }
+
+      .fx-ctl{ flex-wrap:wrap; justify-content:flex-end; }
+      .fx-ctl select{
+        font:inherit; font-size:12.5px; font-weight:700; color:var(--text); background:var(--panel-3);
+        border:1px solid var(--line); border-radius:10px; padding:7px 9px; min-height:36px; cursor:pointer;
+      }
+      .fx-ctl select:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+      /* mode hemat baterai: matikan animasi piringan */
+      html.battery .disc.spin{ animation:none; }
     </style>
   </head>
   <body>
@@ -612,7 +676,7 @@
     <div class="wrap">
       <header class="top">
         <div class="title-block">
-          <h1>Equalizer <span class="thin">10-Band</span><span class="ver-badge">v3.4</span></h1>
+          <h1>Equalizer <span class="thin">10-Band</span><span class="ver-badge">v3.5</span></h1>
           <p data-i18n="tagline">Atur suara sesukamu — geser fader tiap frekuensi, pakai preset siap pakai, dan dengarkan hasilnya langsung dari demo bawaan, file musikmu, nada tes, atau suara latar dari mikrofon.</p>
         </div>
         <div class="power-box">
@@ -758,6 +822,19 @@
             <span class="peak-item">Level: <b class="mono" id="rmsVal">—</b></span>
             <span class="peak-item"><span class="clip-led" id="clipLed" aria-hidden="true"></span>Output: <b class="mono" id="clipVal">Aman</b></span>
           </div>
+          <div class="analysis-box">
+            <div class="analysis-head">
+              <div class="fx-text">
+                <b>Analisis Spektrum Otomatis</b>
+                <span>Putar musik dulu, lalu tekan Analisis — aplikasi membaca karakter frekuensi lagumu selama beberapa detik dan menyarankan preset yang paling cocok.</span>
+              </div>
+              <button type="button" class="btn primary" id="analyzeBtn">Analisis Sekarang</button>
+            </div>
+            <p class="analysis-result" id="analysisResult" aria-live="polite"></p>
+            <div class="dl-actions" id="analysisActions" hidden>
+              <button type="button" class="btn primary" id="applyRecoBtn">Terapkan Preset Rekomendasi</button>
+            </div>
+          </div>
         </section>
 
         <!-- EQ -->
@@ -791,9 +868,33 @@
           </div>
           <div class="scale-row"><span>+12 dB</span><span>rentang tiap band: −12 s/d +12 dB</span><span>−12 dB</span></div>
 
+          <div class="param-box">
+            <div class="fx-text">
+              <b>Fine-Tuning Parametrik</b>
+              <span>Buat yang mau presisi: geser frekuensi tengah &amp; ketajaman (Q) tiap band, di luar setelan fader biasa.</span>
+            </div>
+            <div class="param-controls">
+              <div>
+                <label for="paramBandSel" style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px">Band</label>
+                <select id="paramBandSel" aria-label="Pilih band untuk fine-tuning parametrik"></select>
+              </div>
+              <div class="param-slider">
+                <label for="paramFreq">Frekuensi tengah <span class="mono" id="paramFreqVal">1 kHz</span></label>
+                <input type="range" class="h" id="paramFreq" min="0" max="1000" step="1" value="500" aria-label="Frekuensi tengah band" />
+              </div>
+              <div class="param-slider">
+                <label for="paramQ">Q (ketajaman) <span class="mono" id="paramQVal">1.35</span></label>
+                <input type="range" class="h" id="paramQ" min="40" max="800" step="1" value="135" aria-label="Nilai Q band" />
+              </div>
+              <button type="button" class="btn" id="paramResetBtn">Reset Band Ini</button>
+            </div>
+            <p class="param-note" id="paramNote">Q besar = pengaruh band makin sempit &amp; tajam; Q kecil = makin lebar &amp; halus. Q cuma berpengaruh di band tengah (peaking) — band paling rendah &amp; paling tinggi jenisnya shelf, frekuensinya tetap bisa digeser.</p>
+          </div>
+
           <div class="preset-quick">
             <span class="pq-label">Preset cepat<small>Pilih karakter suara, fader langsung ngikutin</small></span>
             <select id="quickPresetSel" aria-label="Pilih preset equalizer"></select>
+            <div class="quick-chips" id="quickChips" role="group" aria-label="Pintasan preset cepat"></div>
           </div>
         </section>
 
@@ -945,6 +1046,59 @@
               <span class="fv mono" id="clarityVal">0.0 dB</span>
             </div>
           </div>
+
+          <div class="fx-row">
+            <div class="fx-text"><b>Stereo Widener</b><span>Melebarkan kesan stereo — suara terasa lebih luas dan megah. 100% = stereo asli; di atas itu makin lebar. Di sumber mono (mis. suara latar mic) efeknya nyaris tidak terasa.</span></div>
+            <div class="fx-ctl">
+              <input type="range" class="h" id="wideAmt" min="0" max="200" step="5" value="100" aria-label="Lebar stereo dalam persen" />
+              <span class="fv mono" id="wideVal">100%</span>
+            </div>
+          </div>
+
+          <div class="fx-row">
+            <div class="fx-text"><b>Crossfeed Headphone</b><span>Campuran halus antar telinga (disaring &amp; ditunda sepersekian milidetik) biar suara di headphone terasa natural seperti dari speaker ruangan, tidak "nempel di dalam kepala".</span></div>
+            <div class="fx-ctl">
+              <input type="range" class="h" id="crossAmt" min="0" max="100" step="5" value="0" aria-label="Jumlah crossfeed" />
+              <span class="fv mono" id="crossVal">0%</span>
+            </div>
+          </div>
+
+          <div class="fx-row">
+            <div class="fx-text"><b>Normalisasi Loudness Otomatis</b><span>Menjaga level rata-rata lagu tetap stabil di target — lagu pelan dinaikkan, lagu keras diturunkan pelan-pelan. Jujur ya: ini perkiraan dari level rata-rata (RMS), bukan pengukuran LUFS resmi.</span></div>
+            <div class="fx-ctl">
+              <select id="loudTargetSel" aria-label="Target loudness">
+                <option value="0.20">Streaming (−14)</option>
+                <option value="0.158" selected>Seimbang (−16)</option>
+                <option value="0.112">Tenang (−19)</option>
+              </select>
+              <span class="fv mono" id="loudCorrVal" style="min-width:104px">Koreksi 0.0 dB</span>
+              <label class="mini-switch"><input type="checkbox" id="loudToggle" aria-label="Aktifkan normalisasi loudness otomatis" /></label>
+            </div>
+          </div>
+        </section>
+
+        <!-- TES PENDENGARAN -->
+        <section class="card span2 view-off" data-view-panel="efek" aria-label="Tes pendengaran nada">
+          <div class="card-head">
+            <div>
+              <h2><span class="dot"></span>Tes Pendengaran Nada</h2>
+              <p class="sub">Putar nada murni di berbagai frekuensi, lalu tandai mana yang terdengar. Buat seru-seruan dan gambaran kasar saja — <b>bukan tes medis</b>; hasilnya sangat tergantung headphone, volume, dan kebisingan ruangan.</p>
+            </div>
+          </div>
+          <div class="vol-row" style="margin-top:0">
+            <label for="testVol">Volume tes</label>
+            <input type="range" class="h" id="testVol" min="0" max="100" value="30" aria-label="Volume nada tes pendengaran" />
+            <span class="vv mono" id="testVolVal">30%</span>
+          </div>
+          <div class="tone-grid" id="toneGrid"></div>
+          <div class="tone-actions">
+            <span class="tp" id="tonePrompt">Pilih salah satu frekuensi di atas buat memutar nadanya.</span>
+            <div class="dl-actions" style="margin-top:0">
+              <button type="button" class="btn primary" id="toneHeardBtn" disabled>Terdengar</button>
+              <button type="button" class="btn" id="toneNotBtn" disabled>Tidak Terdengar</button>
+            </div>
+          </div>
+          <p class="empty-note" id="toneSummary">Belum ada hasil. Sebagai patokan umum: telinga manusia muda biasanya mendengar sekitar 20 Hz – 20 kHz, dan batas atasnya wajar menurun seiring usia — itu normal, bukan vonis apa-apa.</p>
         </section>
 
         <!-- AKUN -->
@@ -1043,6 +1197,11 @@
           </div>
 
           <div class="set-row">
+            <div class="fx-text"><b>Mode Hemat Baterai</b><span>Visualizer spektrum &amp; latar bergerak diperlambat/dimatikan biar baterai lebih awet. Suara dan EQ tetap jalan normal.</span></div>
+            <label class="mini-switch"><input type="checkbox" id="batteryToggle" aria-label="Aktifkan mode hemat baterai visualizer" /></label>
+          </div>
+
+          <div class="set-row">
             <div class="fx-text"><b data-i18n="lblExport">Ekspor / impor setelan</b><span data-i18n="exportDesc">Simpan semua setelan &amp; preset ke file JSON, atau pulihkan dari file.</span></div>
             <div class="fx-ctl">
               <button type="button" class="btn" id="exportSettingsBtn" data-i18n="btnExport">Ekspor</button>
@@ -1090,20 +1249,16 @@
           <p class="help-h">Android (APK)</p>
           <p class="empty-note" style="margin-top:0">Tap tombol di bawah, file APK langsung terunduh tanpa perlu login. Buka file-nya untuk menginstal — kalau diminta, izinkan instal dari sumber tidak dikenal, dan abaikan peringatan Play Protect bila muncul. Untuk Android 8.0 ke atas.</p>
           <div class="dl-actions">
-            <a class="btn primary" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/download/v3.4/Aplikasi-Equalizer.apk">Download APK Android</a>
+            <a class="btn primary" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/download/v3.5/Aplikasi-Equalizer.apk">Download APK Android</a>
           </div>
           <p class="help-h">PC Windows</p>
           <p class="empty-note" style="margin-top:0">Versi PC berupa file ZIP berisi <b>Equalizer.exe</b> — ekstrak dulu, lalu klik dua kali, tanpa perlu instal. Kalau Windows menampilkan peringatan SmartScreen, pilih <b>More info → Run anyway</b>. File PC ada di bagian <b>Assets</b> pada halaman rilis GitHub.</p>
           <div class="dl-actions">
-            <a class="btn" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.4" target="_blank" rel="noopener">Buka Halaman Rilis (APK &amp; PC)</a>
+            <a class="btn" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.5" target="_blank" rel="noopener">Buka Halaman Rilis (APK &amp; PC)</a>
             <a class="btn" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer" target="_blank" rel="noopener">Repo GitHub (Kode Sumber Web)</a>
           </div>
-          <p class="help-h">Cek Update</p>
-          <p class="empty-note" style="margin-top:0">Penasaran udah ada versi APK yang lebih baru? Tekan tombol di bawah — aplikasi akan memeriksa rilis terbaru di GitHub dan membandingkannya dengan versi yang sedang kamu pakai (3.4). Jujur ya: update APK tetap perlu tap instal sekali, tapi setelan &amp; akun lokalmu nggak hilang karena yang ditimpa aplikasi yang sama. Versi web selalu paling baru tanpa instal.</p>
-          <div class="dl-actions">
-            <button type="button" class="btn primary" data-check-update>Cek Update</button>
-          </div>
-          <div class="update-status" data-update-status aria-live="polite"></div>
+          <p class="help-h">Soal Update</p>
+          <p class="empty-note" style="margin-top:0">Halaman web ini selalu versi paling baru (sekarang 3.5) setiap dibuka — jadi nggak ada tombol Cek Update di web. Fitur Cek Update cuma ada di dalam APK Android, buat membandingkan versi APK yang terinstal dengan rilis terbaru di GitHub. Jujur ya: update APK tetap perlu tap instal sekali, tapi setelan &amp; akun lokalmu nggak hilang karena yang ditimpa aplikasi yang sama.</p>
         </section>
 
         <!-- BANTUAN -->
@@ -1128,6 +1283,15 @@
             <li>Suara pecah? Turunkan <b>Preamp</b> dan pastikan <b>Limiter Anti-Pecah</b> di menu Efek aktif.</li>
             <li>Tahan tombol <b>Suara Asli (A/B)</b> di menu Beranda untuk membandingkan hasil EQ dengan suara mentahnya.</li>
           </ul>
+          <p class="help-h">Fitur canggih (v3.5)</p>
+          <ul class="help-list">
+            <li><b>Analisis Spektrum Otomatis</b> — di panel Spektrum (Beranda): putar musik, tekan Analisis, aplikasi menyarankan preset dari karakter frekuensi lagumu.</li>
+            <li><b>Fine-Tuning Parametrik</b> — di kartu Equalizer: pilih band, geser frekuensi tengah &amp; Q-nya buat penyetelan presisi.</li>
+            <li><b>Stereo Widener &amp; Crossfeed</b> — di menu Efek: melebarkan stereo, atau bikin suara headphone lebih natural seperti speaker ruangan.</li>
+            <li><b>Normalisasi Loudness</b> — di menu Efek: level lagu dijaga stabil otomatis di target yang kamu pilih.</li>
+            <li><b>Tes Pendengaran Nada</b> — di menu Efek: cek frekuensi mana saja yang masih terdengar oleh telingamu (bukan tes medis ya).</li>
+            <li><b>Mode Hemat Baterai</b> — di menu Pengaturan: visualizer &amp; latar bergerak diperlambat biar baterai awet.</li>
+          </ul>
           <p class="help-h">Shortcut keyboard</p>
           <ul class="help-list">
             <li><b>Spasi</b> putar/jeda · <b>←/→</b> mundur/maju 5 detik · <b>↑/↓</b> volume.</li>
@@ -1150,19 +1314,25 @@
               <h2><span class="dot"></span>Tentang</h2>
               <p class="sub">Info aplikasi &amp; versi yang sedang kamu pakai.</p>
             </div>
-            <span class="status-pill">Versi 3.4</span>
+            <span class="status-pill">Versi 3.5</span>
           </div>
           <div class="about-box" style="margin-top:0">
             <b data-i18n="aboutTitle">Tentang aplikasi</b><br />
-            <span data-i18n="aboutText">Aplikasi Equalizer versi 3.4 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) &amp; PC Windows bisa diunduh dari halaman rilis GitHub:</span>
-            <a href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.4" target="_blank" rel="noopener" data-i18n="aboutLink">Download APK &amp; versi PC</a>
+            <span data-i18n="aboutText">Aplikasi Equalizer versi 3.5 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) &amp; PC Windows bisa diunduh dari halaman rilis GitHub:</span>
+            <a href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.5" target="_blank" rel="noopener" data-i18n="aboutLink">Download APK &amp; versi PC</a>
           </div>
-          <p class="help-h">Cek Update</p>
-          <p class="empty-note" style="margin-top:0">Tekan tombol ini buat memeriksa apakah ada rilis APK yang lebih baru dari versi 3.4 di GitHub.</p>
-          <div class="dl-actions">
-            <button type="button" class="btn primary" data-check-update>Cek Update</button>
+          <div class="apk-only">
+            <p class="help-h">Cek Update</p>
+            <p class="empty-note" style="margin-top:0">Tekan tombol ini buat memeriksa apakah ada rilis APK yang lebih baru dari versi 3.5 di GitHub.</p>
+            <div class="dl-actions">
+              <button type="button" class="btn primary" data-check-update>Cek Update</button>
+            </div>
+            <div class="update-status" data-update-status aria-live="polite"></div>
           </div>
-          <div class="update-status" data-update-status aria-live="polite"></div>
+          <div class="web-only-note">
+            <p class="help-h">Versi Web</p>
+            <p class="empty-note" style="margin-top:0">Kamu lagi buka versi web — halaman ini selalu paling baru (v3.5) setiap dibuka, jadi nggak ada tombol Cek Update di sini. Cek Update cuma muncul di dalam APK Android.</p>
+          </div>
           <div class="honest-note" style="margin-top:14px"><b>Jujur ya, soal update:</b> APK <b>nggak bisa update sendiri diam-diam</b> — kalau ada versi baru, kamu tetap perlu <b>tap instal sekali</b> dari file APK terbarunya. Tapi tenang, karena yang ditimpa itu aplikasi yang sama, <b>setelan equalizer, preset, dan akun lokalmu nggak hilang</b>. Beda cerita sama <b>versi web</b>: halaman ini selalu versi paling baru setiap dibuka, tanpa perlu instal apa pun.</div>
           <p class="help-h">Fitur utama</p>
           <ul class="help-list">
@@ -1174,6 +1344,8 @@
             <li>Bandingkan suara asli vs hasil EQ (tahan A/B), timer tidur, dan shortcut keyboard.</li>
             <li>Semua setelan tersimpan otomatis; ada akun lokal &amp; pengaturan tema dan bahasa.</li>
             <li>Pilihan tema &amp; latar di menu Pengaturan: Gelap Neon, Ungu-Cyan, Hitam Minimalis, Terang, atau Ikut Sistem — dengan latar Bar Spektrum Bergerak, Kurva Frekuensi, Gradasi, atau Polos.</li>
+            <li>Baru di 3.5: analisis spektrum otomatis dengan rekomendasi preset, normalisasi loudness otomatis, stereo widener &amp; crossfeed headphone.</li>
+            <li>Baru di 3.5: fine-tuning parametrik per band (frekuensi &amp; Q), tes pendengaran nada, mode hemat baterai visualizer, dan pintasan preset cepat.</li>
           </ul>
         </section>
       </div>
@@ -1208,6 +1380,10 @@
         if (dlNavBtn) dlNavBtn.classList.add("apk-hidden");
         var dlPanelEl = document.querySelector('[data-view-panel="download"]');
         if (dlPanelEl) dlPanelEl.classList.add("apk-hidden");
+        /* Cek Update cuma buat APK (web selalu terbaru): tampilkan blok apk-only,
+           sembunyikan keterangan khusus web */
+        document.querySelectorAll(".apk-only").forEach(function(el){ el.classList.remove("apk-only"); });
+        document.querySelectorAll(".web-only-note").forEach(function(el){ el.classList.add("apk-hidden"); });
       }
 
       /* ================= DATA ================= */
@@ -1266,6 +1442,13 @@
       var langPref = "id";         // id | en
       var vizQuality = "high";     // high | medium | low
       var vizFrame = 0;
+      /* --- v3.5: fitur canggih --- */
+      var bandFreq = FREQS.slice();                    // frekuensi tengah aktual per band (parametrik)
+      var bandQ = FREQS.map(function(){ return 1.35; }); // Q per band
+      var loudNormOn = false, loudTarget = 0.158, loudCorrDb = 0, loudLastAdj = 0;
+      var batterySaver = false;
+      var analysis = null;         // {frames, sums[6]} saat analisis spektrum berjalan
+      var recoPreset = null;
       function settingsKey(){ return currentUser ? LS_KEY + ":user:" + currentUser : LS_KEY; }
 
       /* ================= DOM ================= */
@@ -1292,6 +1475,17 @@
         reverb: $("reverbAmt"), reverbVal: $("reverbVal"),
         balance: $("balance"), balanceVal: $("balanceVal"),
         clarity: $("clarity"), clarityVal: $("clarityVal"),
+        analyzeBtn: $("analyzeBtn"), analysisResult: $("analysisResult"),
+        analysisActions: $("analysisActions"), applyRecoBtn: $("applyRecoBtn"),
+        paramBand: $("paramBandSel"), paramFreq: $("paramFreq"), paramFreqVal: $("paramFreqVal"),
+        paramQ: $("paramQ"), paramQVal: $("paramQVal"), paramResetBtn: $("paramResetBtn"), paramNote: $("paramNote"),
+        wide: $("wideAmt"), wideVal: $("wideVal"),
+        cross: $("crossAmt"), crossVal: $("crossVal"),
+        loudToggle: $("loudToggle"), loudTargetSel: $("loudTargetSel"), loudCorr: $("loudCorrVal"),
+        battery: $("batteryToggle"),
+        testVol: $("testVol"), testVolVal: $("testVolVal"), toneGrid: $("toneGrid"),
+        tonePrompt: $("tonePrompt"), toneHeardBtn: $("toneHeardBtn"), toneNotBtn: $("toneNotBtn"), toneSummary: $("toneSummary"),
+        quickChips: $("quickChips"),
         toast: $("toast")
       };
 
@@ -1323,9 +1517,9 @@
         var pre = ctx.createGain();              // preamp
         var filters = FREQS.map(function(f, i){
           var bi = ctx.createBiquadFilter();
-          bi.frequency.value = f;
+          bi.frequency.value = bandFreq[i];
           bi.type = i === 0 ? "lowshelf" : (i === FREQS.length - 1 ? "highshelf" : "peaking");
-          if (bi.type === "peaking") bi.Q.value = 1.35;
+          bi.Q.value = bandQ[i];
           bi.gain.value = gains[i];
           return bi;
         });
@@ -1339,7 +1533,10 @@
         var verb = ctx.createConvolver(); verb.buffer = makeImpulse(1.8, 2.6);
         var wet = ctx.createGain(); wet.gain.value = 0;
         var pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        var cross = createCrossfeed();
+        var wide = createWidener();
         var master = ctx.createGain(); master.gain.value = Math.pow(els.masterVol.value / 100, 1.4);
+        var loud = ctx.createGain(); loud.gain.value = 1; // koreksi normalisasi loudness
         var limiter = ctx.createDynamicsCompressor();
         limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20;
         limiter.attack.value = 0.002; limiter.release.value = 0.25;
@@ -1354,11 +1551,13 @@
         comp.connect(dry); comp.connect(verb); verb.connect(wet);
         var tail = ctx.createGain();
         dry.connect(tail); wet.connect(tail);
-        if (pan) { tail.connect(pan); pan.connect(master); } else { tail.connect(master); }
-        master.connect(limiter); limiter.connect(analyser); analyser.connect(ctx.destination);
+        if (pan) { tail.connect(pan); pan.connect(cross.input); } else { tail.connect(cross.input); }
+        cross.output.connect(wide.input); wide.output.connect(master);
+        master.connect(loud); loud.connect(limiter); limiter.connect(analyser); analyser.connect(ctx.destination);
 
         nodes = { input:input, pre:pre, filters:filters, bass:bass, clarity:clarity,
-                  comp:comp, dry:dry, wet:wet, pan:pan, master:master, limiter:limiter, analyser:analyser };
+                  comp:comp, dry:dry, wet:wet, pan:pan, master:master, limiter:limiter, analyser:analyser,
+                  cross:cross, wide:wide, loud:loud };
         applyPower(); applyFx();
       }
 
@@ -1370,6 +1569,54 @@
           for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
         }
         return buf;
+      }
+
+      /* Stereo widener model mid/side: L' = mid + side*w, R' = mid − side*w (w=1 stereo asli) */
+      function createWidener(){
+        var input = ctx.createGain(), output = ctx.createGain();
+        var sp = ctx.createChannelSplitter(2), mg = ctx.createChannelMerger(2);
+        var mid = ctx.createGain(), side = ctx.createGain();
+        var l2m = ctx.createGain(); l2m.gain.value = 0.5;
+        var r2m = ctx.createGain(); r2m.gain.value = 0.5;
+        var l2s = ctx.createGain(); l2s.gain.value = 0.5;
+        var r2s = ctx.createGain(); r2s.gain.value = -0.5;
+        var mL = ctx.createGain(), mR = ctx.createGain();
+        var sL = ctx.createGain(), sR = ctx.createGain(); sR.gain.value = -1;
+        input.connect(sp);
+        sp.connect(l2m, 0); sp.connect(r2m, 1); l2m.connect(mid); r2m.connect(mid);
+        sp.connect(l2s, 0); sp.connect(r2s, 1); l2s.connect(side); r2s.connect(side);
+        mid.connect(mL); mL.connect(mg, 0, 0);
+        mid.connect(mR); mR.connect(mg, 0, 1);
+        side.connect(sL); sL.connect(mg, 0, 0);
+        side.connect(sR); sR.connect(mg, 0, 1);
+        mg.connect(output);
+        return { input:input, output:output,
+          setWidth:function(w){
+            sL.gain.setTargetAtTime(w, ctx.currentTime, 0.03);
+            sR.gain.setTargetAtTime(-w, ctx.currentTime, 0.03);
+          } };
+      }
+      /* Crossfeed: sebagian sinyal tiap kanal disaring lowpass + ditunda, lalu dicampur ke kanal seberang */
+      function createCrossfeed(){
+        var input = ctx.createGain(), output = ctx.createGain();
+        var sp = ctx.createChannelSplitter(2), mg = ctx.createChannelMerger(2);
+        input.connect(sp);
+        sp.connect(mg, 0, 0); sp.connect(mg, 1, 1);
+        function crossPath(fromCh, toCh){
+          var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 650; lp.Q.value = 0.4;
+          var dl = ctx.createDelay(0.01); dl.delayTime.value = 0.00028;
+          var g = ctx.createGain(); g.gain.value = 0;
+          sp.connect(lp, fromCh); lp.connect(dl); dl.connect(g); g.connect(mg, 0, toCh);
+          return g;
+        }
+        var gLR = crossPath(0, 1), gRL = crossPath(1, 0);
+        mg.connect(output);
+        return { input:input, output:output,
+          setAmount:function(a){
+            var v = a * 0.42;
+            gLR.gain.setTargetAtTime(v, ctx.currentTime, 0.03);
+            gRL.gain.setTargetAtTime(v, ctx.currentTime, 0.03);
+          } };
       }
 
       function effOn(){ return powerOn && !bypassHold; }
@@ -1401,6 +1648,8 @@
         nodes.wet.gain.setTargetAtTime(wetAmt, ctx.currentTime, 0.03);
         nodes.dry.gain.setTargetAtTime(1 - wetAmt * 0.55, ctx.currentTime, 0.03);
         if (nodes.pan) nodes.pan.pan.setTargetAtTime(parseFloat(els.balance.value) / 100, ctx.currentTime, 0.03);
+        if (nodes.wide) nodes.wide.setWidth(parseFloat(els.wide.value) / 100);
+        if (nodes.cross) nodes.cross.setAmount(parseFloat(els.cross.value) / 100);
         drawCurve();
       }
 
@@ -1844,6 +2093,7 @@
         if (activePreset !== "Kustom"){
           activePreset = "Kustom";
           document.querySelectorAll("#presetGrid button").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+          syncQuickChips();
         }
       }
 
@@ -1878,6 +2128,7 @@
           b.setAttribute("aria-pressed", b.textContent.indexOf(name) === 0 ? "true" : "false");
         });
         var qs2 = $("quickPresetSel"); if (qs2) qs2.value = name;
+        syncQuickChips();
         drawCurve();
         toast("Preset diterapkan: " + name);
       }
@@ -1950,7 +2201,7 @@
           // no audio ctx yet: approximate with gaussian bumps per band
           for (var b = 0; b < FREQS.length; b++){
             var gv = effOn() ? gains[b] : 0; if (!gv) continue;
-            var lc = Math.log2(FREQS[b]);
+            var lc = Math.log2(bandFreq[b]);
             for (var k4 = 0; k4 < N; k4++){
               var lf = Math.log2(freqArr[k4]);
               var d = lf - lc;
@@ -1987,7 +2238,7 @@
       function drawViz(){
         requestAnimationFrame(drawViz);
         vizFrame++;
-        if (vizQuality === "low" && vizFrame % 3 !== 0) return; // hemat daya di kualitas rendah
+        if (batterySaver ? (vizFrame % 4 !== 0) : (vizQuality === "low" && vizFrame % 3 !== 0)) return; // hemat daya: mode baterai / kualitas rendah
         var c = els.viz, dpr = window.devicePixelRatio || 1;
         var W = c.clientWidth, H = c.clientHeight;
         if (!W) return;
@@ -2007,6 +2258,19 @@
         var minDb = an.minDecibels, maxDb = an.maxDecibels, dbRange = maxDb - minDb;
         an.getFloatFrequencyData(floatData);
         an.getByteTimeDomainData(timeData);
+        // akumulasi analisis spektrum otomatis: rata-rata dB per wilayah frekuensi
+        if (analysis && playing){
+          var nyqA = ctx.sampleRate / 2, rSums = [0,0,0,0,0,0], rCnt = [0,0,0,0,0,0];
+          for (var ai = 1; ai < floatData.length; ai++){
+            var af = ai * nyqA / floatData.length;
+            if (af < 20 || af > 16000 || !isFinite(floatData[ai])) continue;
+            var ri = af < 60 ? 0 : (af < 250 ? 1 : (af < 500 ? 2 : (af < 2000 ? 3 : (af < 6000 ? 4 : 5))));
+            rSums[ri] += floatData[ai]; rCnt[ri]++;
+          }
+          for (var rj = 0; rj < 6; rj++) if (rCnt[rj]) analysis.sums[rj] += rSums[rj] / rCnt[rj];
+          analysis.frames++;
+          if (analysis.frames >= 150) finishAnalysis();
+        }
         if (vizMode === "wave"){
           g.beginPath(); g.strokeStyle = accent2Hex; g.lineWidth = 2;
           var step = Math.ceil(timeData.length / W);
@@ -2019,7 +2283,7 @@
         } else {
           // nilai per batang dari data dB asli: ambil PUNCAK di tiap pita logaritmik
           // (bukan rata-rata byte) supaya nada tinggi & transient tetap kelihatan bergerak
-          var bins = vizQuality === "low" ? 26 : (vizQuality === "medium" ? 40 : 56);
+          var bins = batterySaver ? 22 : (vizQuality === "low" ? 26 : (vizQuality === "medium" ? 40 : 56));
           var minLog = Math.log10(20), maxLog = Math.log10(16000);
           var nyq = ctx.sampleRate / 2;
           var vals = [];
@@ -2087,6 +2351,26 @@
         els.domVal.textContent = hasSignal ? fmtFreq(peakIdx * (ctx.sampleRate / 2) / floatData.length) : "— Hz";
         var rms = Math.sqrt(tSum / timeData.length);
         els.rmsVal.textContent = playing ? Math.round(rms * 100) + "%" : "—";
+        // normalisasi loudness: umpan-balik dari level output terukur menuju target RMS
+        if (nodes.loud){
+          if (loudNormOn && playing && rms > 0.001){
+            var nowL = performance.now();
+            if (nowL - loudLastAdj > 300){
+              loudLastAdj = nowL;
+              var errDb = 20 * Math.log10(loudTarget) - 20 * Math.log10(rms);
+              if (Math.abs(errDb) > 0.7){
+                var stepDb = Math.max(-1.2, Math.min(1.2, errDb * 0.5));
+                loudCorrDb = Math.max(-14, Math.min(14, loudCorrDb + stepDb));
+                nodes.loud.gain.setTargetAtTime(Math.pow(10, loudCorrDb / 20), ctx.currentTime, 0.15);
+                updateLoudLabel();
+              }
+            }
+          } else if (!loudNormOn && loudCorrDb !== 0){
+            loudCorrDb = 0;
+            nodes.loud.gain.setTargetAtTime(1, ctx.currentTime, 0.1);
+            updateLoudLabel();
+          }
+        }
       }
 
       /* ================= SEEK UI ================= */
@@ -2352,7 +2636,10 @@
             limiter: els.limiterToggle.checked,
             reverb: els.reverb.value, balance: els.balance.value, clarity: els.clarity.value,
             viz: vizMode, repeat: repeatMode, custom: customPresets,
-            theme: themePref, bg: bgPref, lang: langPref, vizq: vizQuality
+            theme: themePref, bg: bgPref, lang: langPref, vizq: vizQuality,
+            bandFreq: bandFreq, bandQ: bandQ,
+            wide: els.wide.value, cross: els.cross.value,
+            loud: loudNormOn, loudTgt: els.loudTargetSel.value, battery: batterySaver
           }));
         } catch(e){}
       }
@@ -2401,6 +2688,15 @@
         if (s.bg === "spektrum" || s.bg === "kurva" || s.bg === "gradasi" || s.bg === "polos"){ bgPref = s.bg; $("bgSel").value = bgPref; }
         if (s.lang === "id" || s.lang === "en"){ langPref = s.lang; $("langSel").value = langPref; }
         if (s.vizq === "high" || s.vizq === "medium" || s.vizq === "low"){ vizQuality = s.vizq; $("vizQSel").value = vizQuality; }
+        if (Array.isArray(s.bandFreq) && s.bandFreq.length === FREQS.length)
+          s.bandFreq.forEach(function(v, i){ var n = parseFloat(v); if (isFinite(n)) bandFreq[i] = Math.max(FREQS[i] / 2, Math.min(FREQS[i] * 2, n)); });
+        if (Array.isArray(s.bandQ) && s.bandQ.length === FREQS.length)
+          s.bandQ.forEach(function(v, i){ var n = parseFloat(v); if (isFinite(n)) bandQ[i] = Math.max(0.4, Math.min(8, n)); });
+        if (s.wide !== undefined && isFinite(parseFloat(s.wide))){ els.wide.value = s.wide; els.wideVal.textContent = Math.round(parseFloat(s.wide)) + "%"; }
+        if (s.cross !== undefined && isFinite(parseFloat(s.cross))){ els.cross.value = s.cross; els.crossVal.textContent = Math.round(parseFloat(s.cross)) + "%"; }
+        if (typeof s.loud === "boolean"){ loudNormOn = s.loud; els.loudToggle.checked = loudNormOn; }
+        if (s.loudTgt !== undefined && isFinite(parseFloat(s.loudTgt))){ els.loudTargetSel.value = String(s.loudTgt); loudTarget = parseFloat(els.loudTargetSel.value) || 0.158; }
+        if (typeof s.battery === "boolean"){ batterySaver = s.battery; els.battery.checked = batterySaver; document.documentElement.classList.toggle("battery", batterySaver); }
         applyTheme(); applyBg(); applyLang();
         document.querySelectorAll("input[type=range].h").forEach(paintRange);
       }
@@ -2455,7 +2751,7 @@
           lblReset: "Reset setelan", resetDesc: "Kembalikan fader, efek, tema & preset buatanmu ke awal (untuk akun yang sedang aktif).",
           btnReset: "Reset",
           aboutTitle: "Tentang aplikasi",
-          aboutText: "Aplikasi Equalizer versi 3.4 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) & PC Windows bisa diunduh dari halaman rilis GitHub:",
+          aboutText: "Aplikasi Equalizer versi 3.5 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) & PC Windows bisa diunduh dari halaman rilis GitHub:",
           aboutLink: "Download APK & versi PC"
         },
         en: {
@@ -2480,7 +2776,7 @@
           lblReset: "Reset settings", resetDesc: "Restore faders, effects, theme & your custom presets to defaults (for the currently active account).",
           btnReset: "Reset",
           aboutTitle: "About this app",
-          aboutText: "Equalizer App version 3.4 (web) — a 10-band equalizer with a full per-feature menu: presets, playlist, effects, system mode, and a local account. The Android (APK) & Windows PC versions can be downloaded from the GitHub release page:",
+          aboutText: "Equalizer App version 3.5 (web) — a 10-band equalizer with a full per-feature menu: presets, playlist, effects, system mode, and a local account. The Android (APK) & Windows PC versions can be downloaded from the GitHub release page:",
           aboutLink: "Download APK & PC version"
         }
       };
@@ -2548,6 +2844,7 @@
         });
         if (nodes){ applyPower(); applyFx(); }
         if (typeof syncKnobsFromControls === "function") syncKnobsFromControls();
+        if (typeof paramSyncUI === "function") paramSyncUI();
         var qsr = $("quickPresetSel"); if (qsr) qsr.value = activePreset;
         drawCurve();
       }
@@ -2721,6 +3018,15 @@
         bgPref = "spektrum"; $("bgSel").value = "spektrum"; applyBg();
         langPref = "id"; $("langSel").value = "id"; applyLang();
         vizQuality = "high"; $("vizQSel").value = "high";
+        bandFreq = FREQS.slice(); bandQ = FREQS.map(function(){ return 1.35; });
+        if (nodes) nodes.filters.forEach(function(fl, i){ fl.frequency.setTargetAtTime(bandFreq[i], ctx.currentTime, 0.02); fl.Q.setTargetAtTime(bandQ[i], ctx.currentTime, 0.02); });
+        els.wide.value = 100; els.wideVal.textContent = "100%";
+        els.cross.value = 0; els.crossVal.textContent = "0%";
+        loudNormOn = false; els.loudToggle.checked = false; loudCorrDb = 0;
+        if (nodes && nodes.loud) nodes.loud.gain.setTargetAtTime(1, ctx.currentTime, 0.05);
+        updateLoudLabel();
+        batterySaver = false; els.battery.checked = false; document.documentElement.classList.remove("battery");
+        paramSyncUI();
         vizMode = "bars";
         document.querySelectorAll("[data-viz]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-viz") === "bars" ? "true" : "false"); });
         document.querySelectorAll("input[type=range].h").forEach(paintRange);
@@ -2866,7 +3172,7 @@
       })();
 
       /* ================= CEK UPDATE (GitHub Releases) ================= */
-      var APP_VERSION = "3.4";
+      var APP_VERSION = "3.5";
       function parseVer(s){
         return String(s || "").replace(/^v/i, "").split(".").map(function(x){
           var n = parseInt(x, 10); return isNaN(n) ? 0 : n;
@@ -2936,6 +3242,7 @@
       function drawBg(){
         requestAnimationFrame(drawBg);
         if (!bgCtx2) return;
+        if (batterySaver) return; // mode hemat baterai: latar bergerak dimatikan
         if (bgPref !== "spektrum" && bgPref !== "kurva") return;
         var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         var W = window.innerWidth, H = window.innerHeight;
@@ -2998,6 +3305,225 @@
         }
       }
 
+      /* ================= FITUR CANGGIH v3.5 ================= */
+      function updateLoudLabel(){
+        if (els.loudCorr) els.loudCorr.textContent = "Koreksi " + (loudCorrDb > 0 ? "+" : "") + loudCorrDb.toFixed(1) + " dB";
+      }
+
+      /* --- analisis spektrum otomatis -> rekomendasi preset --- */
+      var ANALYSIS_REGIONS = ["Sub-bass (20–60 Hz)", "Bass (60–250 Hz)", "Low-mid (250–500 Hz)", "Mid/vokal (500 Hz–2 kHz)", "Presence (2–6 kHz)", "Treble (6–16 kHz)"];
+      function finishAnalysis(){
+        if (!analysis) return;
+        var avgs = analysis.sums.map(function(s){ return s / Math.max(1, analysis.frames); });
+        analysis = null;
+        var mean = 0; avgs.forEach(function(v){ mean += v; }); mean /= avgs.length;
+        var rel = avgs.map(function(v){ return v - mean; });
+        var bassRel = (rel[0] + rel[1]) / 2, midRel = rel[3], trebRel = rel[5];
+        var name, reason;
+        if (bassRel < -4){ name = "Bass Boost"; reason = "bass lagumu tipis, jauh di bawah rata-rata keseluruhan"; }
+        else if (trebRel < -4){ name = "Treble Boost"; reason = "treble-nya redup, detail nada tinggi kurang keluar"; }
+        else if (midRel < -3.5){ name = "Vokal"; reason = "area mid/vokal kurang menonjol dibanding wilayah lain"; }
+        else if (bassRel > 5){ name = "Treble Boost"; reason = "bass-nya menumpuk sampai menutupi detail nada tinggi"; }
+        else if (rel.every(function(v){ return Math.abs(v) < 2.5; })){ name = "Akustik"; reason = "karakter lagumu sudah cukup seimbang di semua wilayah"; }
+        else { name = "Pop"; reason = "karakternya umum — preset Pop paling aman buat mengangkat vokal & kejernihan"; }
+        recoPreset = name;
+        var detail = ANALYSIS_REGIONS.map(function(r, i){
+          return r + " " + (rel[i] >= 0 ? "+" : "") + rel[i].toFixed(1) + " dB";
+        }).join(" · ");
+        els.analysisResult.innerHTML = "<b>Rekomendasi: preset " + name + "</b> — karena " + reason + ".<br><span>" + detail + " (dibanding rata-rata keseluruhan lagu).</span>";
+        els.analysisActions.hidden = false;
+        toast("Analisis selesai — rekomendasi: " + name);
+      }
+      els.analyzeBtn.addEventListener("click", function(){
+        if (!nodes || !playing){ toast("Putar dulu musiknya (Demo, File, atau Nada Tes), baru tekan Analisis ya."); return; }
+        analysis = { frames: 0, sums: [0, 0, 0, 0, 0, 0] };
+        recoPreset = null;
+        els.analysisActions.hidden = true;
+        els.analysisResult.textContent = "Menganalisis spektrum ±3 detik… biarkan musiknya tetap jalan ya.";
+      });
+      els.applyRecoBtn.addEventListener("click", function(){
+        if (!recoPreset) return;
+        for (var i = 0; i < PRESETS.length; i++)
+          if (PRESETS[i].name === recoPreset){ applyPreset(PRESETS[i].name, PRESETS[i].v); break; }
+      });
+
+      /* --- fine-tuning parametrik per band --- */
+      var paramIdx = 4; // mulai dari band 1 kHz
+      FREQS.forEach(function(f, i){
+        var o = document.createElement("option");
+        o.value = i;
+        o.textContent = "Band " + (i + 1) + " · " + fmtFreq(f);
+        els.paramBand.appendChild(o);
+      });
+      els.paramBand.value = String(paramIdx);
+      function paramSyncUI(){
+        var f = bandFreq[paramIdx];
+        var lo = FREQS[paramIdx] / 2, hi = FREQS[paramIdx] * 2;
+        var ratio = (Math.log(f) - Math.log(lo)) / (Math.log(hi) - Math.log(lo));
+        els.paramFreq.value = Math.round(Math.max(0, Math.min(1, ratio)) * 1000);
+        paintRange(els.paramFreq);
+        els.paramFreqVal.textContent = fmtFreq(f);
+        els.paramQ.value = Math.round(bandQ[paramIdx] * 100);
+        paintRange(els.paramQ);
+        els.paramQVal.textContent = bandQ[paramIdx].toFixed(2);
+        var shelf = paramIdx === 0 || paramIdx === FREQS.length - 1;
+        els.paramQ.disabled = shelf;
+        els.paramNote.textContent = shelf
+          ? "Band ini jenisnya shelf (paling rendah/paling tinggi) — frekuensi tengahnya bisa digeser, tapi Q tidak berpengaruh di filter shelf."
+          : "Q besar = pengaruh band makin sempit & tajam; Q kecil = makin lebar & halus. Rentang frekuensi: " + fmtFreq(lo) + " – " + fmtFreq(hi) + ".";
+      }
+      els.paramBand.addEventListener("change", function(){ paramIdx = parseInt(els.paramBand.value, 10) || 0; paramSyncUI(); });
+      els.paramFreq.addEventListener("input", function(){
+        var lo = FREQS[paramIdx] / 2, hi = FREQS[paramIdx] * 2;
+        var f = Math.exp(Math.log(lo) + (parseFloat(els.paramFreq.value) / 1000) * (Math.log(hi) - Math.log(lo)));
+        bandFreq[paramIdx] = f;
+        els.paramFreqVal.textContent = fmtFreq(f);
+        if (nodes) nodes.filters[paramIdx].frequency.setTargetAtTime(f, ctx.currentTime, 0.02);
+        drawCurve();
+        saveSettingsSoon();
+      });
+      els.paramQ.addEventListener("input", function(){
+        var q = parseFloat(els.paramQ.value) / 100;
+        bandQ[paramIdx] = q;
+        els.paramQVal.textContent = q.toFixed(2);
+        if (nodes) nodes.filters[paramIdx].Q.setTargetAtTime(q, ctx.currentTime, 0.02);
+        drawCurve();
+        saveSettingsSoon();
+      });
+      els.paramResetBtn.addEventListener("click", function(){
+        bandFreq[paramIdx] = FREQS[paramIdx];
+        bandQ[paramIdx] = 1.35;
+        if (nodes){
+          nodes.filters[paramIdx].frequency.setTargetAtTime(bandFreq[paramIdx], ctx.currentTime, 0.02);
+          nodes.filters[paramIdx].Q.setTargetAtTime(bandQ[paramIdx], ctx.currentTime, 0.02);
+        }
+        paramSyncUI(); drawCurve(); saveSettingsSoon();
+        toast("Band " + (paramIdx + 1) + " dikembalikan ke setelan standar");
+      });
+      paramSyncUI();
+
+      /* --- widener, crossfeed, loudness, hemat baterai --- */
+      els.wide.addEventListener("input", function(){
+        els.wideVal.textContent = els.wide.value + "%";
+        if (nodes) applyFx();
+        saveSettingsSoon();
+      });
+      els.cross.addEventListener("input", function(){
+        els.crossVal.textContent = els.cross.value + "%";
+        if (nodes) applyFx();
+        saveSettingsSoon();
+      });
+      els.loudToggle.addEventListener("change", function(){
+        loudNormOn = els.loudToggle.checked;
+        if (!loudNormOn && nodes && nodes.loud){
+          loudCorrDb = 0;
+          nodes.loud.gain.setTargetAtTime(1, ctx.currentTime, 0.1);
+          updateLoudLabel();
+        }
+        toast(loudNormOn ? "Normalisasi loudness aktif — level lagu dijaga stabil" : "Normalisasi loudness mati");
+        saveSettingsSoon();
+      });
+      els.loudTargetSel.addEventListener("change", function(){
+        loudTarget = parseFloat(els.loudTargetSel.value) || 0.158;
+        saveSettingsSoon();
+      });
+      els.battery.addEventListener("change", function(){
+        batterySaver = els.battery.checked;
+        document.documentElement.classList.toggle("battery", batterySaver);
+        toast(batterySaver ? "Mode hemat baterai aktif — visualizer diperlambat" : "Mode hemat baterai mati");
+        saveSettingsSoon();
+      });
+
+      /* --- pintasan preset cepat (chip) --- */
+      function syncQuickChips(){
+        document.querySelectorAll(".qchip").forEach(function(b){
+          b.setAttribute("aria-pressed", b.getAttribute("data-preset") === activePreset ? "true" : "false");
+        });
+      }
+      ["Flat", "Bass Boost", "Vokal", "Rock", "Dance / EDM", "Podcast"].forEach(function(name){
+        var p = null;
+        for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].name === name){ p = PRESETS[i]; break; }
+        if (!p) return;
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "qchip"; b.textContent = name;
+        b.setAttribute("data-preset", name);
+        b.setAttribute("aria-pressed", name === activePreset ? "true" : "false");
+        b.setAttribute("aria-label", "Pintasan preset " + name);
+        (function(preset){
+          b.addEventListener("click", function(){ applyPreset(preset.name, preset.v); });
+        })(p);
+        els.quickChips.appendChild(b);
+      });
+
+      /* --- tes pendengaran nada --- */
+      var TONE_FREQS = [125, 250, 500, 1000, 2000, 4000, 8000, 12000, 16000];
+      var toneResults = {}, toneCurrent = null, toneOsc = null, toneGainNode = null, toneTimer = null;
+      TONE_FREQS.forEach(function(f){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "tone-btn"; b.setAttribute("data-freq", f);
+        b.innerHTML = "<b>" + fmtFreq(f) + "</b><small>Putar nada</small>";
+        b.setAttribute("aria-label", "Putar nada tes " + fmtFreq(f));
+        b.addEventListener("click", function(){ playTone(f); });
+        els.toneGrid.appendChild(b);
+      });
+      function toneBtnEl(f){
+        return els.toneGrid.querySelector('[data-freq="' + f + '"]');
+      }
+      function stopToneUI(){
+        if (toneTimer){ clearTimeout(toneTimer); toneTimer = null; }
+        els.toneGrid.querySelectorAll(".tone-btn").forEach(function(x){ x.classList.remove("playing"); });
+      }
+      function playTone(f){
+        ensureCtx();
+        if (ctx && ctx.state !== "running") ctx.resume();
+        if (toneOsc){ try { toneOsc.onended = null; toneOsc.stop(); } catch(e){} toneOsc = null; }
+        stopToneUI();
+        toneCurrent = f;
+        toneOsc = ctx.createOscillator(); toneOsc.type = "sine"; toneOsc.frequency.value = f;
+        toneGainNode = ctx.createGain();
+        var v = Math.pow(parseFloat(els.testVol.value) / 100, 2) * 0.6;
+        var t = ctx.currentTime;
+        toneGainNode.gain.setValueAtTime(0.0001, t);
+        toneGainNode.gain.exponentialRampToValueAtTime(Math.max(v, 0.0002), t + 0.08);
+        toneGainNode.gain.setValueAtTime(Math.max(v, 0.0002), t + 1.25);
+        toneGainNode.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+        toneOsc.connect(toneGainNode); toneGainNode.connect(ctx.destination);
+        toneOsc.start(t); toneOsc.stop(t + 1.55);
+        var btn = toneBtnEl(f); if (btn) btn.classList.add("playing");
+        els.tonePrompt.textContent = "Lagi memutar nada " + fmtFreq(f) + " — terdengar nggak? Tandai di tombol sebelah kanan.";
+        els.toneHeardBtn.disabled = false; els.toneNotBtn.disabled = false;
+        toneTimer = setTimeout(stopToneUI, 1650);
+      }
+      function markTone(heard){
+        if (toneCurrent == null) return;
+        toneResults[toneCurrent] = heard;
+        var btn = toneBtnEl(toneCurrent);
+        if (btn){
+          btn.classList.toggle("heard", heard);
+          btn.classList.toggle("notheard", !heard);
+          btn.querySelector("small").textContent = heard ? "Terdengar" : "Tidak terdengar";
+        }
+        els.toneHeardBtn.disabled = true; els.toneNotBtn.disabled = true;
+        els.tonePrompt.textContent = "Tercatat untuk " + fmtFreq(toneCurrent) + ". Coba frekuensi lain, atau ulangi yang sama buat memastikan.";
+        toneSummaryUpdate();
+      }
+      function toneSummaryUpdate(){
+        var keys = Object.keys(toneResults);
+        if (!keys.length) return;
+        var heardList = TONE_FREQS.filter(function(f){ return toneResults[f] === true; });
+        var highest = heardList.length ? Math.max.apply(null, heardList) : 0;
+        els.toneSummary.textContent = "Hasil sementara: " + heardList.length + " dari " + keys.length + " frekuensi yang dites terdengar" +
+          (highest ? ", nada tertinggi yang terdengar " + fmtFreq(highest) : "") +
+          ". Ini gambaran kasar saja ya — bukan tes medis, dan hasilnya sangat tergantung headphone, volume & kebisingan ruangan.";
+      }
+      els.toneHeardBtn.addEventListener("click", function(){ markTone(true); });
+      els.toneNotBtn.addEventListener("click", function(){ markTone(false); });
+      els.testVol.addEventListener("input", function(){
+        els.testVolVal.textContent = els.testVol.value + "%";
+        if (toneGainNode && toneOsc)
+          toneGainNode.gain.setTargetAtTime(Math.max(Math.pow(parseFloat(els.testVol.value) / 100, 2) * 0.6, 0.0002), ctx.currentTime, 0.05);
+      });
+
       /* ================= INIT ================= */
       loadSession();
       restoreSettings();
@@ -3019,7 +3545,7 @@
       requestAnimationFrame(drawViz);
       requestAnimationFrame(drawBg);
       // repaint faders once fonts/layout settle
-      setTimeout(function(){ paintAllFaders(); drawCurve(); }, 120);
+      setTimeout(function(){ paintAllFaders(); drawCurve(); paramSyncUI(); syncQuickChips(); }, 120);
       // simpan otomatis semua setelan
       setInterval(saveSettings, 3000);
       window.addEventListener("pagehide", saveSettings);

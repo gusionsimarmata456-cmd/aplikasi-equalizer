@@ -37,3 +37,6 @@ Perbaikan spektrum: data analyser float dB (`getFloatFrequencyData`), puncak per
 
 ## Versi 3.4
 Pengaturan atur tema (Gelap Neon, Ungu-Cyan, Hitam Minimalis, Terang, Ikut Sistem) dan pilihan latar keren ala equalizer (Bar Spektrum bergerak, Kurva Frekuensi, Gradasi, Polos), tersimpan otomatis. Menu Download tetap disembunyikan di APK (deteksi `window.AndroidBridge`); di web/PC tetap tampil. Android versionName 3.4 (versionCode 10), PC Windows dan package web 3.4.0.
+
+## Versi 3.5
+Fitur canggih: analisis spektrum otomatis dengan rekomendasi preset, normalisasi loudness otomatis, stereo widener, crossfeed headphone, fine-tuning parametrik per band (frekuensi & Q), tes pendengaran nada, mode hemat baterai visualizer, dan chip preset cepat. Cek Update hanya tampil di APK (di web/PC disembunyikan karena versi web selalu terbaru); menu Download tetap disembunyikan di APK. Android versionName 3.5 (versionCode 11), PC Windows dan package web 3.5.0.
