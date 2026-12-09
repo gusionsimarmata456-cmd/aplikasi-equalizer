@@ -43,3 +43,7 @@ Fitur canggih: analisis spektrum otomatis dengan rekomendasi preset, normalisasi
 
 ## Versi 3.6
 Sumber "Suara Sistem": spektrum mengikuti musik dari aplikasi lain. Di APK, bridge native membaca `android.media.audiofx.Visualizer` output sistem (session 0, perlu izin RECORD_AUDIO) dan mengirim FFT (array dB) ke halaman via `window.EqSystemBridge.onSpectrum(...)`, plus polling `AndroidBridge.getSystemSpectrum()`; metode bridge: `requestAudioPermission()`, `startSystemVisualizer()`, `stopSystemVisualizer()`. Di PC, Electron menyediakan source-id desktop (`ElectronEQ.getSystemAudioSourceId()` via preload/IPC `desktopCapturer`) untuk tangkapan loopback `getUserMedia` chromeMediaSource desktop, dan `setDisplayMediaRequestHandler` dengan audio `loopback` tanpa dialog pemilih. Di web, `getDisplayMedia` tab/layar dengan izin pengguna. Batas jujur: aplikasi ber-DRM/yang memblokir perekaman output dan sebagian HP bisa membuat musik tidak terbaca. Kenop diputar (sentuh di HP, drag/scroll di PC, keyboard panah). Cek Update hanya di APK, menu Download disembunyikan di APK. Android versionName 3.6 (versionCode 12), PC Windows dan package web 3.6.0.
+
+## PC Windows (Installer)
+
+Selain versi portable ZIP, tersedia installer `Equalizer-Setup.exe` (NSIS, script di `pc/installer.nsi`): klik dua kali, ikuti wizard, aplikasi terpasang di folder pengguna dengan shortcut Desktop + Start Menu dan uninstaller di Settings > Apps. Installer belum ditandatangani digital, jadi SmartScreen mungkin muncul (More info > Run anyway).
