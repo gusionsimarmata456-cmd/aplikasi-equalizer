@@ -1,0 +1,9 @@
+*.apk
+*.aab
+*.keystore
+*.idsig
+node_modules/
+dist/
+build/
+tools/
+downloads/

@@ -1,0 +1,12 @@
+# Aplikasi Equalizer — Source Code
+
+## Struktur
+- `web/index.html` — aplikasi equalizer lengkap (HTML + CSS + JavaScript dalam satu file, memakai Web Audio API). Buka langsung di browser, atau edit pakai VS Code.
+- `pc/` — versi desktop Windows (Electron). Jalankan: `npm install` lalu `npm start`. File utamanya `main.js` dan `index.html`.
+- `android/` — versi Android (WebView native). `AndroidManifest.xml`, kode Java di `src/com/rajul/equalizer/MainActivity.java`, dan halaman equalizer di `assets/index.html`.
+
+## Cara edit
+Ubah `web/index.html` untuk mengubah tampilan/fitur equalizer, lalu salin file yang sama ke `pc/index.html` dan `android/assets/index.html` supaya semua versi ikut berubah.
+
+## Android — Mode Sistem & Latar Belakang
+Versi Android 2.0 punya Mode Sistem: foreground service menjaga equalizer tetap jalan di latar belakang, dan efek audio global Android (Equalizer, BassBoost, Virtualizer, LoudnessEnhancer pada session 0) menerapkan setelan fader ke aplikasi media lain sejauh perangkat mengizinkan. Android tidak menjamin semua aplikasi terpengaruh; hasilnya tergantung perangkat dan aplikasi.
