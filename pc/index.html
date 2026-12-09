@@ -191,6 +191,9 @@
       .mic-row.show{ display:block; }
       .mic-note{ font-size:13px; color:var(--muted); line-height:1.55; background:var(--panel-2); border:1px solid var(--line-soft); border-radius:12px; padding:12px 14px; }
       .mic-note b{ color:var(--text); }
+      .sys-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+      .sys-live{ display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--faint); margin-right:6px; vertical-align:1px; }
+      .sys-live.on{ background:var(--accent); box-shadow:0 0 0 4px var(--accent-soft); }
 
       .btn{
         border:1px solid var(--line); background:var(--panel-3); color:var(--text); font:inherit; font-size:13px; font-weight:700;
@@ -676,7 +679,7 @@
     <div class="wrap">
       <header class="top">
         <div class="title-block">
-          <h1>Equalizer <span class="thin">10-Band</span><span class="ver-badge">v3.5</span></h1>
+          <h1>Equalizer <span class="thin">10-Band</span><span class="ver-badge">v3.6</span></h1>
           <p data-i18n="tagline">Atur suara sesukamu — geser fader tiap frekuensi, pakai preset siap pakai, dan dengarkan hasilnya langsung dari demo bawaan, file musikmu, nada tes, atau suara latar dari mikrofon.</p>
         </div>
         <div class="power-box">
@@ -724,6 +727,7 @@
               <button type="button" data-src="file" aria-pressed="false">File Saya</button>
               <button type="button" data-src="test" aria-pressed="false">Nada Tes</button>
               <button type="button" data-src="mic" aria-pressed="false">Suara Latar</button>
+              <button type="button" data-src="sistem" aria-pressed="false">Suara Sistem</button>
             </div>
           </div>
 
@@ -779,6 +783,18 @@
             </div>
           </div>
 
+          <div class="mic-row" id="systemRow">
+            <div class="mic-note">
+              <b>Mode Suara Sistem:</b> <span id="sysPlatformNote">spektrum mengikuti musik dari aplikasi lain di perangkat ini.</span>
+              <div class="sys-actions">
+                <button type="button" class="btn primary" id="sysStartBtn">Mulai Tangkap Suara Sistem</button>
+                <button type="button" class="btn" id="sysStopBtn" disabled>Berhenti</button>
+              </div>
+              <p style="margin:10px 0 0"><span class="sys-live" id="sysLiveDot" aria-hidden="true"></span><span id="sysStatus">Belum menangkap. Tekan tombol putar atau tombol mulai di atas.</span></p>
+              <p style="margin:8px 0 0; font-size:12px">Jujur ya: tidak semua musik bisa dibaca. Sebagian aplikasi memblokir perekaman output-nya (perlindungan hak cipta/DRM), sebagian HP membatasi Visualizer sistem, dan di web biasa browser hanya mengizinkan tangkapan tab/layar yang kamu pilih sendiri. Kalau perangkat/aplikasimu tidak bisa dibaca, pakai <b>Suara Latar (mic)</b> di dekat speaker sebagai jalan lain. Suara sistem di sini <b>cuma dianalisis buat spektrum</b> — tidak diputar ulang dari halaman ini, jadi tidak ada gema/umpan balik.</p>
+            </div>
+          </div>
+
           <div class="mic-row" id="testRow">
             <div class="mic-note">
               <b>Nada Tes:</b> sapuan nada 20 Hz – 16 kHz yang berputar terus, buat mengecek spektrum dan mendengar efek tiap band. Tekan putar, lalu geser fader — puncak spektrum ikut bergerak mengikuti nadanya.
@@ -805,7 +821,7 @@
           <div class="card-head">
             <div>
               <h2><span class="dot"></span>Spektrum Suara</h2>
-              <p class="sub">Analisis frekuensi secara real-time dari sumber yang sedang diputar — demo, file, nada tes, maupun suara latar dari mic.</p>
+              <p class="sub">Analisis frekuensi secara real-time dari sumber aktif — demo, file, nada tes, suara latar dari mic, maupun <b>Suara Sistem</b> (musik dari aplikasi lain, sejauh izin &amp; perangkat memungkinkan).</p>
             </div>
             <div class="viz-modes" role="group" aria-label="Mode visualisasi">
               <button type="button" data-viz="bars" aria-pressed="true">Batang</button>
@@ -903,7 +919,7 @@
           <div class="card-head">
             <div>
               <h2><span class="dot"></span>Kenop Efek</h2>
-              <p class="sub">Seret kenopnya ke atas/bawah buat atur persennya. Setelan lengkapnya tetap ada di menu Efek.</p>
+              <p class="sub">Di HP: <b>putar kenopnya</b> dengan drag melingkar pakai jari. Di PC: seret mouse ke atas/bawah atau scroll roda mouse di atas kenop. Bisa juga dipilih lalu diatur pakai tombol panah keyboard — persennya tertulis jelas di tengah kenop. Setelan lengkapnya tetap ada di menu Efek.</p>
             </div>
           </div>
           <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="knobGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg>
@@ -1227,7 +1243,7 @@
               <p class="sub">EQ yang berlaku ke semua aplikasi di HP, bukan cuma suara di halaman ini.</p>
             </div>
           </div>
-          <div class="honest-note"><b>Jujur ya:</b> versi web ini cuma bisa memproses suara yang diputar <b>di dalam halaman ini</b> (demo, file kamu, nada tes, suara latar dari mikrofon) — browser tidak mengizinkan web mengubah suara aplikasi lain. Mode Sistem tersedia di <b>APK Android</b>: di sana equalizer memakai EQ bawaan Android, jadi efeknya terasa di aplikasi musik/video lain dan tetap jalan di latar belakang lewat notifikasi tetap.</div>
+          <div class="honest-note"><b>Jujur ya:</b> EQ (mengubah suara) aplikasi lain cuma bisa di <b>APK Android</b> lewat EQ bawaan Android. Tapi <b>spektrumnya</b> sekarang bisa mengikuti musik aplikasi lain di semua versi lewat sumber <b>Suara Sistem</b> di menu Beranda: APK membaca Visualizer output sistem Android (session 0) lewat bridge native, versi PC memakai tangkapan audio sistem/loopback, dan versi web memakai tangkapan audio tab/layar (getDisplayMedia) yang kamu izinkan sendiri. Batasnya jujur: aplikasi yang memblokir perekaman output (DRM), HP yang membatasi Visualizer, atau browser yang menolak izin tangkapan bisa membuat sebagian musik tidak terbaca — halaman akan memberi tahu kalau datanya belum masuk.</div>
           <p class="help-h">Cara mengaktifkan Mode Sistem di APK Android</p>
           <ol class="help-list">
             <li>Download &amp; instal APK-nya dari menu <b>Download APK &amp; PC</b>.</li>
@@ -1236,6 +1252,13 @@
             <li>Atur fader seperti biasa; notifikasi tetap bikin EQ terus jalan walau aplikasinya ditutup.</li>
           </ol>
           <p class="empty-note">Catatan: cakupan Mode Sistem tergantung merek/model HP — sebagian pemutaran terlindungi (misalnya panggilan telepon) mungkin tidak ikut terpengaruh.</p>
+          <p class="help-h">Spektrum Suara Sistem (v3.6)</p>
+          <ol class="help-list">
+            <li>Di menu <b>Beranda</b>, pilih sumber <b>Suara Sistem</b>, lalu tekan putar / tombol <b>Mulai Tangkap Suara Sistem</b>.</li>
+            <li><b>Di APK:</b> izinkan izin perekaman audio (RECORD_AUDIO) — Visualizer sistem (session 0) mengirim data spektrum musik dari aplikasi lain ke halaman ini.</li>
+            <li><b>Di PC:</b> tangkapan loopback mengambil output speaker, jadi musik dari aplikasi mana pun ikut terbaca spektrumnya.</li>
+            <li><b>Di web:</b> pilih tab/jendela/layar yang suaranya mau dibaca pada dialog browser, dan aktifkan opsi berbagi audio bila muncul. Tidak semua browser mendukung audio pada tangkapan layar — kalau gagal, pakai Suara Latar (mic).</li>
+          </ol>
         </section>
 
         <!-- DOWNLOAD -->
@@ -1249,16 +1272,16 @@
           <p class="help-h">Android (APK)</p>
           <p class="empty-note" style="margin-top:0">Tap tombol di bawah, file APK langsung terunduh tanpa perlu login. Buka file-nya untuk menginstal — kalau diminta, izinkan instal dari sumber tidak dikenal, dan abaikan peringatan Play Protect bila muncul. Untuk Android 8.0 ke atas.</p>
           <div class="dl-actions">
-            <a class="btn primary" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/download/v3.5/Aplikasi-Equalizer.apk">Download APK Android</a>
+            <a class="btn primary" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/download/v3.6/Aplikasi-Equalizer.apk">Download APK Android</a>
           </div>
           <p class="help-h">PC Windows</p>
           <p class="empty-note" style="margin-top:0">Versi PC berupa file ZIP berisi <b>Equalizer.exe</b> — ekstrak dulu, lalu klik dua kali, tanpa perlu instal. Kalau Windows menampilkan peringatan SmartScreen, pilih <b>More info → Run anyway</b>. File PC ada di bagian <b>Assets</b> pada halaman rilis GitHub.</p>
           <div class="dl-actions">
-            <a class="btn" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.5" target="_blank" rel="noopener">Buka Halaman Rilis (APK &amp; PC)</a>
+            <a class="btn" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.6" target="_blank" rel="noopener">Buka Halaman Rilis (APK &amp; PC)</a>
             <a class="btn" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer" target="_blank" rel="noopener">Repo GitHub (Kode Sumber Web)</a>
           </div>
           <p class="help-h">Soal Update</p>
-          <p class="empty-note" style="margin-top:0">Halaman web ini selalu versi paling baru (sekarang 3.5) setiap dibuka — jadi nggak ada tombol Cek Update di web. Fitur Cek Update cuma ada di dalam APK Android, buat membandingkan versi APK yang terinstal dengan rilis terbaru di GitHub. Jujur ya: update APK tetap perlu tap instal sekali, tapi setelan &amp; akun lokalmu nggak hilang karena yang ditimpa aplikasi yang sama.</p>
+          <p class="empty-note" style="margin-top:0">Halaman web ini selalu versi paling baru (sekarang 3.6) setiap dibuka — jadi nggak ada tombol Cek Update di web. Fitur Cek Update cuma ada di dalam APK Android, buat membandingkan versi APK yang terinstal dengan rilis terbaru di GitHub. Jujur ya: update APK tetap perlu tap instal sekali, tapi setelan &amp; akun lokalmu nggak hilang karena yang ditimpa aplikasi yang sama.</p>
         </section>
 
         <!-- BANTUAN -->
@@ -1275,6 +1298,7 @@
             <li><b>File Saya</b> — pilih file audio dari perangkatmu; bisa banyak sekaligus, otomatis jadi playlist.</li>
             <li><b>Nada Tes</b> — sapuan nada 20 Hz – 16 kHz buat mengecek spektrum bergerak dan mendengar efek tiap band.</li>
             <li><b>Suara Latar</b> — mic menangkap suara di sekitarmu (omongan, musik dari speaker lain, bunyi ruangan) dan memprosesnya pakai EQ secara langsung; pakai headphone biar tidak feedback (berdengung).</li>
+            <li><b>Suara Sistem</b> — spektrum mengikuti musik dari <b>aplikasi lain</b>: di APK lewat Visualizer output sistem Android (session 0, perlu izin perekaman audio), di PC lewat tangkapan loopback, di web lewat tangkapan audio tab/layar (getDisplayMedia) yang kamu pilih &amp; izinkan sendiri. Suaranya cuma dianalisis buat spektrum, tidak diputar ulang. Aplikasi ber-DRM / yang memblokir perekaman output mungkin tidak terbaca — itu batas perangkat/aplikasinya, bukan error di sini.</li>
           </ul>
           <p class="help-h">Tips menyetel EQ</p>
           <ul class="help-list">
@@ -1283,7 +1307,7 @@
             <li>Suara pecah? Turunkan <b>Preamp</b> dan pastikan <b>Limiter Anti-Pecah</b> di menu Efek aktif.</li>
             <li>Tahan tombol <b>Suara Asli (A/B)</b> di menu Beranda untuk membandingkan hasil EQ dengan suara mentahnya.</li>
           </ul>
-          <p class="help-h">Fitur canggih (v3.5)</p>
+          <p class="help-h">Fitur canggih (v3.5–3.6)</p>
           <ul class="help-list">
             <li><b>Analisis Spektrum Otomatis</b> — di panel Spektrum (Beranda): putar musik, tekan Analisis, aplikasi menyarankan preset dari karakter frekuensi lagumu.</li>
             <li><b>Fine-Tuning Parametrik</b> — di kartu Equalizer: pilih band, geser frekuensi tengah &amp; Q-nya buat penyetelan presisi.</li>
@@ -1300,7 +1324,8 @@
           <p class="help-h">Masalah umum</p>
           <ul class="help-list">
             <li><b>Suara Latar / mikrofon tidak jalan</b> — izinkan akses mic di pengaturan browser, lalu coba lagi.</li>
-            <li><b>Spektrum tidak bergerak</b> — pastikan ada sumber yang sedang diputar (Demo, File, Nada Tes, atau Suara Latar) dan statusnya "Memutar"; coba sumber Nada Tes buat memastikan spektrumnya jalan.</li>
+            <li><b>Spektrum tidak bergerak</b> — pastikan ada sumber yang sedang diputar (Demo, File, Nada Tes, Suara Latar, atau Suara Sistem) dan statusnya "Memutar"; coba sumber Nada Tes buat memastikan spektrumnya jalan.</li>
+            <li><b>Suara Sistem tidak terbaca</b> — di web, pastikan kamu memilih tab/layar yang benar dan mengizinkan berbagi audio; di APK, izinkan izin perekaman audio. Musik dari aplikasi ber-DRM atau yang memblokir perekaman output memang tidak bisa dibaca di perangkat apa pun — pakai Suara Latar (mic) di dekat speaker sebagai gantinya.</li>
             <li><b>File tidak bisa diputar</b> — pastikan formatnya audio umum (MP3, WAV, OGG, M4A).</li>
             <li><b>Setelan hilang</b> — setelan tersimpan otomatis di browser ini; membersihkan data browser akan menghapusnya. Cadangkan lewat Ekspor di menu Pengaturan.</li>
             <li><b>Lupa kata sandi akun</b> — akun di sini lokal di perangkat ini dan kata sandinya tidak bisa dipulihkan; detailnya ada di menu Akun.</li>
@@ -1314,16 +1339,16 @@
               <h2><span class="dot"></span>Tentang</h2>
               <p class="sub">Info aplikasi &amp; versi yang sedang kamu pakai.</p>
             </div>
-            <span class="status-pill">Versi 3.5</span>
+            <span class="status-pill">Versi 3.6</span>
           </div>
           <div class="about-box" style="margin-top:0">
             <b data-i18n="aboutTitle">Tentang aplikasi</b><br />
-            <span data-i18n="aboutText">Aplikasi Equalizer versi 3.5 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) &amp; PC Windows bisa diunduh dari halaman rilis GitHub:</span>
-            <a href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.5" target="_blank" rel="noopener" data-i18n="aboutLink">Download APK &amp; versi PC</a>
+            <span data-i18n="aboutText">Aplikasi Equalizer versi 3.6 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) &amp; PC Windows bisa diunduh dari halaman rilis GitHub:</span>
+            <a href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.6" target="_blank" rel="noopener" data-i18n="aboutLink">Download APK &amp; versi PC</a>
           </div>
           <div class="apk-only">
             <p class="help-h">Cek Update</p>
-            <p class="empty-note" style="margin-top:0">Tekan tombol ini buat memeriksa apakah ada rilis APK yang lebih baru dari versi 3.5 di GitHub.</p>
+            <p class="empty-note" style="margin-top:0">Tekan tombol ini buat memeriksa apakah ada rilis APK yang lebih baru dari versi 3.6 di GitHub.</p>
             <div class="dl-actions">
               <button type="button" class="btn primary" data-check-update>Cek Update</button>
             </div>
@@ -1331,7 +1356,7 @@
           </div>
           <div class="web-only-note">
             <p class="help-h">Versi Web</p>
-            <p class="empty-note" style="margin-top:0">Kamu lagi buka versi web — halaman ini selalu paling baru (v3.5) setiap dibuka, jadi nggak ada tombol Cek Update di sini. Cek Update cuma muncul di dalam APK Android.</p>
+            <p class="empty-note" style="margin-top:0">Kamu lagi buka versi web — halaman ini selalu paling baru (v3.6) setiap dibuka, jadi nggak ada tombol Cek Update di sini. Cek Update cuma muncul di dalam APK Android.</p>
           </div>
           <div class="honest-note" style="margin-top:14px"><b>Jujur ya, soal update:</b> APK <b>nggak bisa update sendiri diam-diam</b> — kalau ada versi baru, kamu tetap perlu <b>tap instal sekali</b> dari file APK terbarunya. Tapi tenang, karena yang ditimpa itu aplikasi yang sama, <b>setelan equalizer, preset, dan akun lokalmu nggak hilang</b>. Beda cerita sama <b>versi web</b>: halaman ini selalu versi paling baru setiap dibuka, tanpa perlu instal apa pun.</div>
           <p class="help-h">Fitur utama</p>
@@ -1346,6 +1371,7 @@
             <li>Pilihan tema &amp; latar di menu Pengaturan: Gelap Neon, Ungu-Cyan, Hitam Minimalis, Terang, atau Ikut Sistem — dengan latar Bar Spektrum Bergerak, Kurva Frekuensi, Gradasi, atau Polos.</li>
             <li>Baru di 3.5: analisis spektrum otomatis dengan rekomendasi preset, normalisasi loudness otomatis, stereo widener &amp; crossfeed headphone.</li>
             <li>Baru di 3.5: fine-tuning parametrik per band (frekuensi &amp; Q), tes pendengaran nada, mode hemat baterai visualizer, dan pintasan preset cepat.</li>
+            <li>Baru di 3.6: sumber <b>Suara Sistem</b> — spektrum tetap bergerak mengikuti musik dari aplikasi lain: di APK lewat Visualizer output sistem Android (session 0), di PC lewat tangkapan loopback, dan di web lewat tangkapan audio tab/layar (getDisplayMedia) sejauh browser mengizinkan.</li>
           </ul>
         </section>
       </div>
@@ -1415,6 +1441,18 @@
       var demoBuffer = null, fileBuffer = null, fileName = "", testBuffer = null;
       var bufSource = null;        // current BufferSource
       var micStream = null, micSource = null;
+      /* --- v3.6: Suara Sistem --- */
+      var IS_ELECTRON = false;
+      try { IS_ELECTRON = !!(window.ElectronEQ || window.electronAPI || window.PCBridge || window.DesktopBridge || /Electron/i.test(navigator.userAgent || "")); } catch(e){}
+      var sysStream = null, sysSource = null, sysAnalyser = null;
+      var sysActive = false, sysHasData = false, sysLastDataAt = 0, sysStartedAt = 0;
+      var sysPollTimer = null, sysWatchTimer = null, sysMethod = "";
+      var sysBinsDb = new Float32Array(1024); sysBinsDb.fill(-100);
+      var sysTimeArr = new Uint8Array(2048); sysTimeArr.fill(128);
+      var sysFakeAn = { minDecibels:-88, maxDecibels:-22,
+        getFloatFrequencyData:function(a){ a.set(sysBinsDb); },
+        getByteTimeDomainData:function(a){ a.set(sysTimeArr); } };
+      function sysAn(){ return sysAnalyser || (sysHasData ? sysFakeAn : null); }
       var playing = false;
       var playOffset = 0;          // seconds into buffer when started/paused
       var startedAt = 0;           // ctx.currentTime at start
@@ -1464,7 +1502,8 @@
         limiterToggle: $("limiterToggle"), clipLed: $("clipLed"), clipVal: $("clipVal"),
         seek: $("seek"), curTime: $("curTime"), durTime: $("durTime"),
         npTitle: $("npTitle"), npArtist: $("npArtist"), status: $("statusPill"), disc: $("disc"),
-        fileRow: $("fileRow"), micRow: $("micRow"), testRow: $("testRow"), drop: $("dropZone"), fileInput: $("fileInput"),
+        fileRow: $("fileRow"), micRow: $("micRow"), testRow: $("testRow"), systemRow: $("systemRow"), drop: $("dropZone"), fileInput: $("fileInput"),
+        sysStatus: $("sysStatus"), sysNote: $("sysPlatformNote"), sysStartBtn: $("sysStartBtn"), sysStopBtn: $("sysStopBtn"), sysDot: $("sysLiveDot"),
         masterVol: $("masterVol"), masterVolVal: $("masterVolVal"),
         preamp: $("preamp"), preampVal: $("preampVal"),
         viz: $("viz"), curve: $("curve"),
@@ -1813,6 +1852,7 @@
         ensureCtx();
         if (ctx && ctx.state !== "running") ctx.resume();
         if (sourceMode === "mic"){ startMic(); return; }
+        if (sourceMode === "sistem"){ startSystem(); return; }
         if (sourceMode === "file" && playlist.length && !playlist[trackIndex].buffer){
           setStatus("Memuat lagu…", true);
           decodeTrack(trackIndex).then(function(ok){
@@ -1835,6 +1875,7 @@
         } else ready();
       }
       function pause(){
+        if (sourceMode === "sistem"){ stopSystem(); setPlayingUI(false); return; }
         if (sourceMode === "mic"){ stopMic(); setPlayingUI(false); return; }
         playOffset = positionNow();
         stopBufSource();
@@ -1883,19 +1924,240 @@
         if (micStream){ micStream.getTracks().forEach(function(t){ t.stop(); }); micStream = null; }
       }
 
+
+      /* ================= SUARA SISTEM (v3.6) =================
+         Spektrum mengikuti musik dari aplikasi LAIN:
+         - APK Android : bridge native membaca Visualizer output sistem (session 0)
+                         lalu mengirim data spektrum ke halaman ini lewat
+                         window.EqSystemBridge.onSpectrum(data) dan/atau metode
+                         getSystemSpectrum()/getSpectrumData() di AndroidBridge.
+         - PC (Electron): bridge native / tangkapan loopback; bridge boleh push via
+                         window.EqSystemBridge.onSpectrum(data) atau menyediakan
+                         getSystemSpectrum(), atau source-id desktop untuk loopback.
+         - Web biasa    : getDisplayMedia (tangkapan audio tab/layar, izin pengguna).
+         Data format bebas: array angka 0..255 (byte), 0..1 (float), atau dB negatif.
+         Suara sistem TIDAK diputar ulang — cuma dianalisis untuk spektrum. */
+      function sysBridge(){
+        return window.AndroidBridge || window.ElectronEQ || window.electronAPI || window.PCBridge || window.DesktopBridge || null;
+      }
+      function bridgeCall(names, args){
+        var b = sysBridge(); if (!b) return undefined;
+        for (var i = 0; i < names.length; i++){
+          if (typeof b[names[i]] === "function"){
+            try { return b[names[i]].apply(b, args || []); } catch(e){}
+          }
+        }
+        return undefined;
+      }
+      function sysSetStatus(txt, live){
+        if (els.sysStatus) els.sysStatus.textContent = txt;
+        if (els.sysDot) els.sysDot.classList.toggle("on", !!live);
+        if (els.sysStartBtn) els.sysStartBtn.disabled = !!live;
+        if (els.sysStopBtn) els.sysStopBtn.disabled = !live;
+      }
+      function updateSystemNote(){
+        if (!els.sysNote) return;
+        if (IS_APK) els.sysNote.textContent = "di APK ini datanya dibaca dari Visualizer output sistem Android (session 0) lewat bridge native \u2014 musik dari aplikasi lain ikut terbaca selama izin perekaman audio (RECORD_AUDIO) diberikan. Sebagian HP/aplikasi bisa membatasi atau memblokirnya.";
+        else if (IS_ELECTRON) els.sysNote.textContent = "di versi PC ini datanya diambil dari tangkapan audio sistem/loopback \u2014 musik dari aplikasi lain yang keluar lewat speaker ikut terbaca spektrumnya.";
+        else els.sysNote.textContent = "di web, browser hanya mengizinkan tangkapan tab/layar yang kamu pilih & izinkan sendiri (getDisplayMedia) \u2014 pilih tab yang memutar musiknya, dan aktifkan opsi berbagi audio bila muncul. Musik dari aplikasi di luar browser tidak bisa dibaca dari halaman web; itu batas browser, bukan error.";
+      }
+      function handleSysSpectrum(raw){
+        try {
+          var arr = raw;
+          if (typeof raw === "string"){
+            var t = raw.trim();
+            if (t.charAt(0) === "[" || t.charAt(0) === "{"){ try { arr = JSON.parse(t); } catch(e){ arr = null; } }
+            if (!arr) arr = t.split(/[\s,;]+/).filter(Boolean).map(Number);
+          }
+          if (arr && !Array.isArray(arr)){
+            if (Array.isArray(arr.data)) arr = arr.data;
+            else if (Array.isArray(arr.spectrum)) arr = arr.spectrum;
+            else if (Array.isArray(arr.frequency)) arr = arr.frequency;
+            else if (Array.isArray(arr.fft)) arr = arr.fft;
+          }
+          if (!arr || !arr.length) return;
+          var n = arr.length, mn = Infinity, mx = -Infinity, i, v;
+          for (i = 0; i < n; i++){ v = Number(arr[i]); if (isFinite(v)){ if (v < mn) mn = v; if (v > mx) mx = v; } }
+          if (!isFinite(mx)) return;
+          var mode = (mn < 0) ? "db" : (mx <= 1.5 ? "unit" : "byte");
+          for (i = 0; i < 1024; i++){
+            var src = Math.min(n - 1, Math.floor(i / 1024 * n));
+            v = Number(arr[src]); if (!isFinite(v)) v = 0;
+            var db = mode === "db" ? v : (mode === "unit" ? (-88 + v * 66) : (-88 + (Math.max(0, Math.min(255, v)) / 255) * 66));
+            sysBinsDb[i] = Math.max(-100, Math.min(-10, db));
+          }
+          // sintesis gelombang kasar dari level rata-rata (buat mode Gelombang & meter)
+          var amp = 0; for (i = 0; i < n; i++){ v = Number(arr[i]); if (isFinite(v)) amp += (mode === "db" ? Math.max(0, (v + 88) / 66) : (mode === "unit" ? v : v / 255)); }
+          amp = Math.max(0, Math.min(1, amp / n * 2.2));
+          var ph = Date.now() / 90;
+          for (i = 0; i < sysTimeArr.length; i++)
+            sysTimeArr[i] = 128 + Math.round(Math.sin(i * 0.22 + ph) * amp * 90 + Math.sin(i * 0.031 + ph * 0.6) * amp * 30);
+          if (!sysHasData){ sysSetStatus("Spektrum sistem aktif (" + sysMethod + ") \u2014 lagi mengikuti musik dari aplikasi lain.", true); }
+          sysHasData = true; sysLastDataAt = Date.now();
+        } catch(e){}
+      }
+      function handleSysWaveform(raw){
+        try {
+          var arr = raw;
+          if (typeof raw === "string"){ try { arr = JSON.parse(raw); } catch(e){ arr = raw.split(/[\s,;]+/).filter(Boolean).map(Number); } }
+          if (!arr || !arr.length) return;
+          var n = arr.length;
+          for (var i = 0; i < sysTimeArr.length; i++){
+            var v = Number(arr[Math.floor(i / sysTimeArr.length * n)]);
+            sysTimeArr[i] = isFinite(v) ? Math.max(0, Math.min(255, v)) : 128;
+          }
+          sysHasData = true; sysLastDataAt = Date.now();
+        } catch(e){}
+      }
+      window.EqSystemBridge = {
+        onSpectrum: function(d){ handleSysSpectrum(d); },
+        onWaveform: function(d){ handleSysWaveform(d); },
+        onError: function(msg){ sysSetStatus("Bridge sistem melaporkan kendala: " + (msg || "tidak diketahui") + ". Coba Suara Latar (mic) sebagai gantinya.", sysActive); },
+        onStatus: function(msg){ if (msg) sysSetStatus(String(msg), sysActive); }
+      };
+      window.onSystemSpectrum = function(d){ handleSysSpectrum(d); };
+
+      function sysStartWatch(){
+        if (sysWatchTimer) clearInterval(sysWatchTimer);
+        sysWatchTimer = setInterval(function(){
+          if (!sysActive) return;
+          if (!sysHasData && Date.now() - sysStartedAt > 4500){
+            sysSetStatus("Belum ada data spektrum yang masuk. Kemungkinan: belum ada musik yang jalan, aplikasi pemutarnya memblokir perekaman output (DRM), atau HP/browser membatasi aksesnya. Coba putar musik dari aplikasi lain \u2014 kalau tetap kosong, pakai Suara Latar (mic) di dekat speaker.", true);
+          } else if (sysHasData && Date.now() - sysLastDataAt > 5000 && !sysAnalyser){
+            sysSetStatus("Data spektrum sistem berhenti masuk \u2014 mungkin musiknya berhenti atau sumbernya ditutup. Tekan Berhenti lalu Mulai lagi bila perlu.", true);
+          }
+        }, 1200);
+      }
+      function sysStartPolling(){
+        if (sysPollTimer) clearInterval(sysPollTimer);
+        sysPollTimer = setInterval(function(){
+          if (!sysActive) return;
+          var r = bridgeCall(["getSystemSpectrum", "getSpectrumData", "getVisualizerData", "getSpectrum", "getSystemAudioData"]);
+          if (r && typeof r.then === "function") r.then(function(d){ if (d != null) handleSysSpectrum(d); }).catch(function(){});
+          else if (r != null) handleSysSpectrum(r);
+        }, 120);
+      }
+      function sysAttachStream(stream, label){
+        sysStream = stream;
+        try {
+          var tracks = stream.getAudioTracks ? stream.getAudioTracks() : [];
+          tracks.forEach(function(tr){ tr.onended = function(){ if (sysActive){ toast("Tangkapan suara sistem berhenti (sumber ditutup)."); stopSystem(); setPlayingUI(false); setStatus("Siap", true); } }; });
+          sysSource = ctx.createMediaStreamSource(stream);
+          sysAnalyser = ctx.createAnalyser();
+          sysAnalyser.fftSize = 2048; sysAnalyser.smoothingTimeConstant = 0.8;
+          sysAnalyser.minDecibels = -88; sysAnalyser.maxDecibels = -22;
+          sysSource.connect(sysAnalyser); // analisis saja, TIDAK ke speaker
+          sysMethod = label; sysHasData = true; sysLastDataAt = Date.now();
+          setPlayingUI(true); setStatus("Suara sistem aktif", false);
+          sysSetStatus("Spektrum sistem aktif (" + label + ") \u2014 lagi mengikuti musik dari aplikasi/tab lain.", true);
+        } catch(e){
+          sysSetStatus("Gagal menyambungkan tangkapan audio di perangkat ini. Coba Suara Latar (mic) sebagai gantinya.", false);
+        }
+      }
+      function startSystem(){
+        if (sysActive) { setPlayingUI(true); return; }
+        ensureCtx();
+        if (ctx && ctx.state !== "running") ctx.resume();
+        sysActive = true; sysHasData = false; sysStartedAt = Date.now(); sysMethod = "";
+        sysBinsDb.fill(-100); sysTimeArr.fill(128);
+        updateSystemNote();
+        sysStartWatch();
+        setStatus("Menyiapkan\u2026", true);
+        sysSetStatus("Menyiapkan tangkapan suara sistem\u2026", false);
+
+        if (IS_APK){
+          bridgeCall(["requestAudioPermission", "requestRecordAudioPermission"]);
+          var started = bridgeCall(["startSystemVisualizer", "startVisualizer", "startSystemSpectrum", "startSystemCapture", "startCapture", "startSystemAudio"]);
+          var b = sysBridge();
+          if (b && typeof b.onSpectrum === "function"){ try { b.onSpectrum(function(d){ handleSysSpectrum(d); }); } catch(e){} }
+          sysMethod = "Visualizer sistem Android (session 0)";
+          sysStartPolling();
+          setPlayingUI(true); setStatus("Suara sistem aktif", false);
+          sysSetStatus(started === false
+            ? "Bridge APK menolak memulai Visualizer sistem. Pastikan izin perekaman audio aktif, lalu coba lagi \u2014 atau pakai Suara Latar (mic)."
+            : "Menunggu data dari Visualizer sistem Android (session 0)\u2026 putar musik di aplikasi lain ya. Kalau tetap kosong, sebagian HP/aplikasi memang memblokirnya.", true);
+          return;
+        }
+        if (IS_ELECTRON){
+          var startedPc = bridgeCall(["startSystemCapture", "startLoopbackCapture", "startLoopback", "startSystemVisualizer", "startSystemSpectrum", "startCapture"]);
+          var bp = sysBridge();
+          if (bp && typeof bp.onSpectrum === "function"){ try { bp.onSpectrum(function(d){ handleSysSpectrum(d); }); } catch(e){} }
+          sysMethod = "loopback sistem PC";
+          sysStartPolling();
+          // loopback langsung via source-id desktop bila bridge menyediakannya
+          var sid = bridgeCall(["getSystemAudioSourceId", "getDesktopSourceId", "getLoopbackSourceId"]);
+          var attachLoop = function(id){
+            if (!id || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+            navigator.mediaDevices.getUserMedia({ audio:{ mandatory:{ chromeMediaSource:"desktop", chromeMediaSourceId:String(id) } }, video:false })
+              .then(function(st){ if (sysActive) sysAttachStream(st, "loopback sistem PC"); })
+              .catch(function(){});
+          };
+          if (sid && typeof sid.then === "function") sid.then(attachLoop).catch(function(){});
+          else attachLoop(sid);
+          setPlayingUI(true); setStatus("Suara sistem aktif", false);
+          sysSetStatus(startedPc === false
+            ? "Bridge PC menolak memulai tangkapan loopback. Cek izin audio sistem, lalu coba lagi."
+            : "Menunggu data tangkapan loopback PC\u2026 putar musik di aplikasi lain ya.", true);
+          return;
+        }
+        // Web biasa: tangkapan tab/layar dengan izin pengguna
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){
+          sysActive = false;
+          setPlayingUI(false); setStatus("Siap", true);
+          sysSetStatus("Browser ini tidak mendukung tangkapan audio tab/layar (getDisplayMedia). Pakai Suara Latar (mic) di dekat speaker, atau buka versi APK/PC buat spektrum sistem penuh.", false);
+          toast("Browser ini tidak mendukung tangkapan audio tab/layar.");
+          return;
+        }
+        sysSetStatus("Pilih tab/jendela/layar yang suaranya mau dibaca pada dialog browser, dan aktifkan berbagi audio bila muncul\u2026", false);
+        navigator.mediaDevices.getDisplayMedia({ video:true, audio:true }).then(function(stream){
+          if (!sysActive){ stream.getTracks().forEach(function(t){ t.stop(); }); return; }
+          var at = stream.getAudioTracks ? stream.getAudioTracks() : [];
+          if (!at.length){
+            stream.getTracks().forEach(function(t){ t.stop(); });
+            sysActive = false; setPlayingUI(false); setStatus("Siap", true);
+            sysSetStatus("Sumber yang dipilih tidak membagikan audio (atau browser tidak mendukung audio pada tangkapan ini). Coba pilih tab yang memutar musik dan aktifkan opsi berbagi audio \u2014 atau pakai Suara Latar (mic).", false);
+            toast("Tidak ada audio dari sumber yang dipilih.");
+            return;
+          }
+          sysAttachStream(stream, "tangkapan tab/layar browser");
+        }).catch(function(err){
+          sysActive = false; setPlayingUI(false); setStatus("Siap", true);
+          if (err && err.name === "NotAllowedError")
+            sysSetStatus("Izin tangkapan ditolak. Suara Sistem di web memang butuh izinmu di dialog browser \u2014 tekan Mulai lagi dan pilih tab yang memutar musik. Atau pakai Suara Latar (mic).", false);
+          else
+            sysSetStatus("Tangkapan tab/layar gagal di browser ini. Pakai Suara Latar (mic) di dekat speaker sebagai gantinya.", false);
+        });
+      }
+      function stopSystem(){
+        if (!sysActive && !sysStream && !sysAnalyser) { sysSetStatus("Belum menangkap. Tekan tombol putar atau tombol mulai di atas.", false); return; }
+        sysActive = false;
+        if (sysPollTimer){ clearInterval(sysPollTimer); sysPollTimer = null; }
+        if (sysWatchTimer){ clearInterval(sysWatchTimer); sysWatchTimer = null; }
+        bridgeCall(["stopSystemVisualizer", "stopVisualizer", "stopSystemSpectrum", "stopSystemCapture", "stopLoopback", "stopCapture"]);
+        if (sysSource){ try { sysSource.disconnect(); } catch(e){} sysSource = null; }
+        if (sysStream){ sysStream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} }); sysStream = null; }
+        sysAnalyser = null; sysHasData = false; sysMethod = "";
+        sysSetStatus("Berhenti menangkap. Tekan Mulai buat menangkap lagi.", false);
+      }
+
       function setSource(mode){
         var wasPlaying = playing;
         if (playing) pause();
         stopMic();
         sourceMode = mode;
-        document.querySelectorAll("[data-src]").forEach(function(b){
+        if (els.sysStartBtn) els.sysStartBtn.addEventListener("click", function(){ startSystem(); });
+      if (els.sysStopBtn) els.sysStopBtn.addEventListener("click", function(){ stopSystem(); setPlayingUI(false); setStatus("Siap", true); });
+      updateSystemNote();
+      document.querySelectorAll("[data-src]").forEach(function(b){
           b.setAttribute("aria-pressed", b.getAttribute("data-src") === mode ? "true" : "false");
         });
         els.fileRow.classList.toggle("show", mode === "file");
         els.micRow.classList.toggle("show", mode === "mic");
+        if (els.systemRow) els.systemRow.classList.toggle("show", mode === "sistem");
+        if (mode !== "sistem" && sysActive) stopSystem();
         els.testRow.classList.toggle("show", mode === "test");
         playOffset = 0;
-        var bufMode = mode !== "mic";
+        var bufMode = mode !== "mic" && mode !== "sistem";
         els.seek.disabled = !bufMode; els.rew.disabled = !bufMode; els.fwd.disabled = !bufMode;
         if (mode === "demo"){
           els.npTitle.textContent = "Groove Demo — Loop Bawaan";
@@ -1909,6 +2171,11 @@
           els.npTitle.textContent = "Nada Tes — Sapuan 20 Hz s/d 16 kHz";
           els.npArtist.textContent = "Buat cek spektrum & efek tiap band EQ";
           els.durTime.textContent = fmtTime(testBuffer ? testBuffer.duration : 6);
+        } else if (mode === "sistem"){
+          els.npTitle.textContent = "Suara Sistem — Musik dari Aplikasi Lain";
+          els.npArtist.textContent = IS_APK ? "Visualizer output sistem Android (session 0) via bridge native" : (IS_ELECTRON ? "Tangkapan audio sistem / loopback PC" : "Tangkapan audio tab/layar yang kamu izinkan (getDisplayMedia)");
+          els.durTime.textContent = "—";
+          updateSystemNote();
         } else {
           els.npTitle.textContent = "Suara Latar — Mikrofon Langsung";
           els.npArtist.textContent = "Suara di sekitarmu ditangkap mic, diproses EQ secara real-time";
@@ -2248,19 +2515,22 @@
         g.strokeStyle = "rgba(140,170,210,.10)"; g.lineWidth = 1;
         for (var gy = 1; gy < 4; gy++){ g.beginPath(); g.moveTo(0, H * gy / 4); g.lineTo(W, H * gy / 4); g.stroke(); }
 
-        if (!nodes || !ctx){
+        var isSys = (sourceMode === "sistem");
+        var an = isSys ? sysAn() : (nodes ? nodes.analyser : null);
+        if (!an){
           g.fillStyle = "rgba(160,185,220,.45)";
           g.font = "600 12.5px Manrope, sans-serif"; g.textAlign = "center";
-          g.fillText("Tekan putar untuk memulai visualisasi", W / 2, H / 2 + 4);
+          g.fillText(isSys ? (sysActive ? "Menunggu data spektrum sistem \u2014 putar musik di aplikasi lain\u2026" : "Pilih Suara Sistem lalu tekan putar") : "Tekan putar untuk memulai visualisasi", W / 2, H / 2 + 4);
+          if (isSys){ els.peakVal.textContent = "\u2014 dB"; els.domVal.textContent = "\u2014 Hz"; els.rmsVal.textContent = "\u2014"; }
           return;
         }
-        var an = nodes.analyser;
         var minDb = an.minDecibels, maxDb = an.maxDecibels, dbRange = maxDb - minDb;
+        var srEff = ctx ? ctx.sampleRate : 44100;
         an.getFloatFrequencyData(floatData);
         an.getByteTimeDomainData(timeData);
         // akumulasi analisis spektrum otomatis: rata-rata dB per wilayah frekuensi
-        if (analysis && playing){
-          var nyqA = ctx.sampleRate / 2, rSums = [0,0,0,0,0,0], rCnt = [0,0,0,0,0,0];
+        if (analysis && playing && !isSys){
+          var nyqA = srEff / 2, rSums = [0,0,0,0,0,0], rCnt = [0,0,0,0,0,0];
           for (var ai = 1; ai < floatData.length; ai++){
             var af = ai * nyqA / floatData.length;
             if (af < 20 || af > 16000 || !isFinite(floatData[ai])) continue;
@@ -2285,7 +2555,7 @@
           // (bukan rata-rata byte) supaya nada tinggi & transient tetap kelihatan bergerak
           var bins = batterySaver ? 22 : (vizQuality === "low" ? 26 : (vizQuality === "medium" ? 40 : 56));
           var minLog = Math.log10(20), maxLog = Math.log10(16000);
-          var nyq = ctx.sampleRate / 2;
+          var nyq = srEff / 2;
           var vals = [];
           for (var i = 0; i < bins; i++){
             var f0 = Math.pow(10, minLog + (maxLog - minLog) * i / bins);
@@ -2348,11 +2618,11 @@
         peakHold = Math.max(peakDb, peakHold === 0 ? peakDb : peakHold - 0.35);
         var hasSignal = isFinite(peakDb) && peakDb > minDb + 3;
         els.peakVal.textContent = hasSignal ? peakDb.toFixed(1) + " dB" : "— dB";
-        els.domVal.textContent = hasSignal ? fmtFreq(peakIdx * (ctx.sampleRate / 2) / floatData.length) : "— Hz";
+        els.domVal.textContent = hasSignal ? fmtFreq(peakIdx * (srEff / 2) / floatData.length) : "— Hz";
         var rms = Math.sqrt(tSum / timeData.length);
         els.rmsVal.textContent = playing ? Math.round(rms * 100) + "%" : "—";
         // normalisasi loudness: umpan-balik dari level output terukur menuju target RMS
-        if (nodes.loud){
+        if (nodes && nodes.loud && !isSys){
           if (loudNormOn && playing && rms > 0.001){
             var nowL = performance.now();
             if (nowL - loudLastAdj > 300){
@@ -2376,14 +2646,14 @@
       /* ================= SEEK UI ================= */
       function updateSeekUI(){
         var d = currentDuration();
-        var pos = sourceMode === "mic" ? 0 : positionNow();
+        var pos = (sourceMode === "mic" || sourceMode === "sistem") ? 0 : positionNow();
         if (!seeking && d > 0) els.seek.value = Math.round(pos / d * 1000);
         var p = d > 0 ? (pos / d) * 100 : 0;
         els.seek.style.setProperty("--p", p + "%");
         els.curTime.textContent = fmtTime(pos);
         if (d > 0) els.durTime.textContent = fmtTime(d);
       }
-      setInterval(function(){ if (ctx && sourceMode !== "mic") updateSeekUI(); }, 250);
+      setInterval(function(){ if (ctx && sourceMode !== "mic" && sourceMode !== "sistem") updateSeekUI(); }, 250);
 
       function paintRange(r){
         var min = parseFloat(r.min), max = parseFloat(r.max), v = parseFloat(r.value);
@@ -2613,8 +2883,8 @@
         if (onFader || (ae && ae.type === "range")) return;
         if (e.key === "ArrowUp"){ e.preventDefault(); setMasterVol(parseFloat(els.masterVol.value) + 5); }
         else if (e.key === "ArrowDown"){ e.preventDefault(); setMasterVol(parseFloat(els.masterVol.value) - 5); }
-        else if (e.key === "ArrowRight"){ if (sourceMode !== "mic" && ctx) seekTo(positionNow() + 5); }
-        else if (e.key === "ArrowLeft"){ if (sourceMode !== "mic" && ctx) seekTo(positionNow() - 5); }
+        else if (e.key === "ArrowRight"){ if (sourceMode !== "mic" && sourceMode !== "sistem" && ctx) seekTo(positionNow() + 5); }
+        else if (e.key === "ArrowLeft"){ if (sourceMode !== "mic" && sourceMode !== "sistem" && ctx) seekTo(positionNow() - 5); }
         else if (e.key === "n" || e.key === "N"){ stepTrack(1); }
         else if (e.key === "p" || e.key === "P"){ stepTrack(-1); }
         else if (/^[0-9]$/.test(e.key)){
@@ -2751,7 +3021,7 @@
           lblReset: "Reset setelan", resetDesc: "Kembalikan fader, efek, tema & preset buatanmu ke awal (untuk akun yang sedang aktif).",
           btnReset: "Reset",
           aboutTitle: "Tentang aplikasi",
-          aboutText: "Aplikasi Equalizer versi 3.5 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) & PC Windows bisa diunduh dari halaman rilis GitHub:",
+          aboutText: "Aplikasi Equalizer versi 3.6 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) & PC Windows bisa diunduh dari halaman rilis GitHub:",
           aboutLink: "Download APK & versi PC"
         },
         en: {
@@ -2776,7 +3046,7 @@
           lblReset: "Reset settings", resetDesc: "Restore faders, effects, theme & your custom presets to defaults (for the currently active account).",
           btnReset: "Reset",
           aboutTitle: "About this app",
-          aboutText: "Equalizer App version 3.5 (web) — a 10-band equalizer with a full per-feature menu: presets, playlist, effects, system mode, and a local account. The Android (APK) & Windows PC versions can be downloaded from the GitHub release page:",
+          aboutText: "Equalizer App version 3.6 (web) — a 10-band equalizer with a full per-feature menu: presets, playlist, effects, system mode, and a local account. The Android (APK) & Windows PC versions can be downloaded from the GitHub release page:",
           aboutLink: "Download APK & PC version"
         }
       };
@@ -3076,6 +3346,7 @@
         var arc = el.querySelector(".knob-arc");
         if (arc) arc.style.strokeDashoffset = (KNOB_C * (1 - 0.75 * pct / 100)).toFixed(1);
         el.setAttribute("aria-valuenow", Math.round(pct));
+        el.setAttribute("aria-valuetext", Math.round(pct) + "%");
         var lab = $(name === "bass" ? "knobBassPct" : (name === "clarity" ? "knobClarityPct" : "knobVirtPct"));
         if (lab) lab.textContent = Math.round(pct) + "%";
       }
@@ -3115,12 +3386,27 @@
           var el = document.querySelector('.knob[data-knob="' + name + '"]');
           if (!el) return;
           var drag = null;
+          function knobAngle(e){
+            var r = el.getBoundingClientRect();
+            return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+          }
           el.addEventListener("pointerdown", function(e){
-            drag = { y: e.clientY, pct: knobState[name] };
-            el.setPointerCapture(e.pointerId); e.preventDefault();
+            // HP (sentuh/stylus): gestur PUTAR melingkar. PC (mouse): drag vertikal.
+            drag = { y: e.clientY, pct: knobState[name], ang: knobAngle(e), rotary: (e.pointerType === "touch" || e.pointerType === "pen") };
+            try { el.setPointerCapture(e.pointerId); } catch(err){}
+            e.preventDefault();
           });
           el.addEventListener("pointermove", function(e){
-            if (drag) knobApply(name, drag.pct + (drag.y - e.clientY) * 0.55);
+            if (!drag) return;
+            if (drag.rotary){
+              var a = knobAngle(e), d = a - drag.ang;
+              if (d > 180) d -= 360;
+              if (d < -180) d += 360;
+              drag.ang = a;
+              knobApply(name, knobState[name] + d / 270 * 100); // 270 derajat putaran = 0..100%
+            } else {
+              knobApply(name, drag.pct + (drag.y - e.clientY) * 0.55);
+            }
           });
           ["pointerup","pointercancel"].forEach(function(ev){ el.addEventListener(ev, function(){ drag = null; }); });
           el.addEventListener("wheel", function(e){
@@ -3172,7 +3458,7 @@
       })();
 
       /* ================= CEK UPDATE (GitHub Releases) ================= */
-      var APP_VERSION = "3.5";
+      var APP_VERSION = "3.6";
       function parseVer(s){
         return String(s || "").replace(/^v/i, "").split(".").map(function(x){
           var n = parseInt(x, 10); return isNaN(n) ? 0 : n;
@@ -3256,8 +3542,9 @@
 
         // nilai per pita: dari analyser bila ada suara jalan, kalau tidak pola idle halus
         var bins = 56, vals = [], haveData = false;
-        if (nodes && ctx && playing){
-          var an2 = nodes.analyser;
+        var bgAn = (sourceMode === "sistem") ? sysAn() : ((nodes && playing) ? nodes.analyser : null);
+        if (bgAn && ctx && (playing || sourceMode === "sistem")){
+          var an2 = bgAn;
           an2.getFloatFrequencyData(floatData);
           var minDb2 = an2.minDecibels, dbRange2 = an2.maxDecibels - an2.minDecibels;
           var minLog2 = Math.log10(20), maxLog2 = Math.log10(16000), nyq2 = ctx.sampleRate / 2;

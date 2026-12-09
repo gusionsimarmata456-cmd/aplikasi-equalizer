@@ -15,6 +15,7 @@ import android.webkit.WebSettings;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.media.audiofx.Visualizer;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -30,6 +31,10 @@ public class MainActivity extends Activity {
     private static final int REQ_POST_NOTIFICATIONS = 1003;
 
     private WebView webView;
+    private Visualizer systemVisualizer;
+    private volatile String lastSpectrumJson = null;
+    private volatile boolean systemSpectrumWanted = false;
+    private long lastSpectrumPushAt = 0;
     private ValueCallback<Uri[]> filePathCallback;
     private PermissionRequest pendingPermissionRequest;
 
@@ -137,6 +142,15 @@ public class MainActivity extends Activity {
         if (requestCode == REQ_POST_NOTIFICATIONS) {
             refreshWebStatus();
         }
+        if (requestCode == REQ_RECORD_AUDIO && systemSpectrumWanted) {
+            boolean ok = grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            if (ok) {
+                startSystemVisualizerInternal();
+            } else {
+                pushSystemError("izin perekaman audio ditolak");
+            }
+        }
         if (requestCode == REQ_RECORD_AUDIO && pendingPermissionRequest != null) {
             boolean granted = grantResults.length > 0
                     && grantResults[0] == PackageManager.PERMISSION_GRANTED;
@@ -199,6 +213,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        stopSystemVisualizerInternal();
         if (webView != null) {
             webView.destroy();
             webView = null;
@@ -237,6 +252,96 @@ public class MainActivity extends Activity {
                     new String[]{Manifest.permission.POST_NOTIFICATIONS},
                     REQ_POST_NOTIFICATIONS);
         }
+    }
+
+
+    // ---------- Suara Sistem: Visualizer output sistem (session 0) ----------
+    private synchronized boolean startSystemVisualizerInternal() {
+        if (systemVisualizer != null) return true;
+        try {
+            Visualizer v = new Visualizer(0);
+            int[] range = Visualizer.getCaptureSizeRange();
+            int size = Math.min(1024, range[1]);
+            size = Math.max(range[0], size);
+            v.setCaptureSize(size);
+            int rate = Math.min(Visualizer.getMaxCaptureRate() / 2, 20000); // millihertz, maks 20 Hz
+            v.setDataCaptureListener(new Visualizer.OnDataCaptureListener() {
+                @Override
+                public void onWaveFormDataCapture(Visualizer visualizer, byte[] waveform, int samplingRate) {
+                    // tidak dipakai; spektrum dari FFT
+                }
+                @Override
+                public void onFftDataCapture(Visualizer visualizer, byte[] fft, int samplingRate) {
+                    handleFft(fft);
+                }
+            }, rate, false, true);
+            v.setEnabled(true);
+            systemVisualizer = v;
+            return true;
+        } catch (Throwable t) {
+            pushSystemError("Visualizer sistem tidak bisa dimulai di HP ini (" + t.getClass().getSimpleName() + ")");
+            return false;
+        }
+    }
+
+    private synchronized void stopSystemVisualizerInternal() {
+        systemSpectrumWanted = false;
+        if (systemVisualizer != null) {
+            try { systemVisualizer.setEnabled(false); } catch (Throwable ignored) {}
+            try { systemVisualizer.release(); } catch (Throwable ignored) {}
+            systemVisualizer = null;
+        }
+        lastSpectrumJson = null;
+    }
+
+    private void handleFft(byte[] fft) {
+        if (fft == null || fft.length < 4) return;
+        int bins = fft.length / 2;
+        StringBuilder sb = new StringBuilder(bins * 4);
+        sb.append('[');
+        for (int i = 0; i < bins; i++) {
+            double mag;
+            if (i == 0) {
+                mag = Math.abs(fft[0]);
+            } else if (i == bins - 1 && fft.length > 1) {
+                mag = Math.abs(fft[1]);
+            } else {
+                double re = fft[2 * i];
+                double im = fft[2 * i + 1];
+                mag = Math.hypot(re, im);
+            }
+            // magnitudo byte Visualizer -> dB kira-kira -88..-22 (format halaman)
+            double db = mag <= 0.5 ? -88.0 : Math.max(-88.0, Math.min(-22.0, -88.0 + 66.0 * (Math.log10(mag + 1) / Math.log10(182.0))));
+            if (i > 0) sb.append(',');
+            sb.append(Math.round(db));
+        }
+        sb.append(']');
+        lastSpectrumJson = sb.toString();
+        long now = System.currentTimeMillis();
+        if (now - lastSpectrumPushAt >= 90) {
+            lastSpectrumPushAt = now;
+            final String json = lastSpectrumJson;
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (webView != null) {
+                        webView.evaluateJavascript(
+                            "window.EqSystemBridge&&window.EqSystemBridge.onSpectrum(" + json + ");", null);
+                    }
+                }
+            });
+        }
+    }
+
+    private void pushSystemError(final String msg) {
+        runOnUiThread(new Runnable() {
+            @Override public void run() {
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                        "window.EqSystemBridge&&window.EqSystemBridge.onError("
+                        + JSONObject.quote(msg) + ");", null);
+                }
+            }
+        });
     }
 
     /** Bridge called from bridge.js in the bundled equalizer page. */
@@ -293,6 +398,42 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean isSystemMode() {
             return EqController.get().isEnabled();
+        }
+
+        @JavascriptInterface
+        public boolean requestAudioPermission() {
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                    == PackageManager.PERMISSION_GRANTED) return true;
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_RECORD_AUDIO);
+                }
+            });
+            return false;
+        }
+
+        @JavascriptInterface
+        public boolean startSystemVisualizer() {
+            systemSpectrumWanted = true;
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                    != PackageManager.PERMISSION_GRANTED) {
+                requestAudioPermission();
+                return true; // mulai setelah izin diberikan
+            }
+            final boolean[] result = new boolean[1];
+            // Visualizer aman dibuat dari thread mana pun; langsung saja
+            result[0] = startSystemVisualizerInternal();
+            return result[0];
+        }
+
+        @JavascriptInterface
+        public void stopSystemVisualizer() {
+            stopSystemVisualizerInternal();
+        }
+
+        @JavascriptInterface
+        public String getSystemSpectrum() {
+            return lastSpectrumJson;
         }
 
         @JavascriptInterface

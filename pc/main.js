@@ -1,4 +1,4 @@
-const { app, BrowserWindow, session, shell } = require('electron');
+const { app, BrowserWindow, session, shell, desktopCapturer, ipcMain } = require('electron');
 const path = require('path');
 
 app.setName('Equalizer');
@@ -20,6 +20,7 @@ function createWindow() {
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
+      preload: path.join(__dirname, 'preload.js'),
     },
   });
 
@@ -43,6 +44,22 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionCheckHandler((webContents, permission) => {
     return ['media', 'audioCapture', 'microphone'].includes(permission);
   });
+
+  // Suara Sistem (loopback): source-id layar utama untuk getUserMedia desktop.
+  ipcMain.handle('eq:desktop-source-id', async () => {
+    const sources = await desktopCapturer.getSources({ types: ['screen'] });
+    return sources.length ? sources[0].id : null;
+  });
+  // Bila halaman memakai getDisplayMedia: beri layar utama + audio loopback
+  // tanpa dialog pemilih (Electron >= 31, loopback audio di Windows).
+  try {
+    session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
+      desktopCapturer.getSources({ types: ['screen'] }).then((sources) => {
+        if (sources.length) callback({ video: sources[0], audio: 'loopback' });
+        else callback({});
+      }).catch(() => callback({}));
+    });
+  } catch (e) { /* handler tidak tersedia di versi ini */ }
 
   createWindow();
 
