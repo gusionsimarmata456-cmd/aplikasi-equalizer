@@ -3,6 +3,14 @@
   if (window.__eqSystemBridge) return;
   window.__eqSystemBridge = true;
   if (!window.AndroidEq) return;
+  window.AndroidBridge = window.AndroidBridge || window.AndroidEq;
+  // Hide Download menu in APK (download via web link).
+  try {
+    var dlBtn = document.querySelector('.main-menu [data-view="download"]') || document.querySelector('[data-view="download"]');
+    if (dlBtn) dlBtn.classList.add('apk-hidden');
+    var dlPanel = document.querySelector('[data-view-panel="download"]');
+    if (dlPanel) dlPanel.classList.add('apk-hidden');
+  } catch (e) {}
 
   var FREQS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 

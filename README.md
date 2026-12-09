@@ -25,3 +25,15 @@ Tampilan baru terinspirasi aplikasi equalizer mobile: kartu EQ besar dengan fade
 
 ### Versi 3.3 final
 Perbaikan spektrum: data analyser float dB (`getFloatFrequencyData`), puncak per band, dan meter level dari time-domain. Sumber baru "Nada Tes" (sapuan nada 20 Hz–16 kHz berputar terus buat mengecek spektrum dan efek tiap band) dan tab/sumber "Suara Latar" (mikrofon menangkap suara sekitar lalu memprosesnya pakai EQ dan menampilkannya di spektrum; perlu izin mikrofon, pakai headphone agar tidak feedback, dan mic hanya membaca suara sekitar — bukan suara aplikasi lain). Android versionName 3.3 (versionCode 7, update dari build 3.3 awal versionCode 6), PC Windows dan package web tetap 3.3.0.
+
+### Versi 3.3 final (rebuild)
+- Tautan download di aplikasi mengarah ke rilis v3.3.
+- Judul lagu dari HP/file audio ditampilkan lebih benar.
+- APK versionCode 8 / versionName 3.3; PC 3.3.0.
+
+### Versi 3.3 final (menu Download di APK)
+- Menu Download disembunyikan saat berjalan di APK (deteksi `window.AndroidBridge`); download APK lewat link web resmi. Di web/PC menu Download tetap tampil.
+- APK versionCode 9 / versionName 3.3; PC 3.3.0.
+
+## Versi 3.4
+Pengaturan atur tema (Gelap Neon, Ungu-Cyan, Hitam Minimalis, Terang, Ikut Sistem) dan pilihan latar keren ala equalizer (Bar Spektrum bergerak, Kurva Frekuensi, Gradasi, Polos), tersimpan otomatis. Menu Download tetap disembunyikan di APK (deteksi `window.AndroidBridge`); di web/PC tetap tampil. Android versionName 3.4 (versionCode 10), PC Windows dan package web 3.4.0.

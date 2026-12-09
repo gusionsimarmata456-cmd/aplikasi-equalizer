@@ -145,7 +145,7 @@
       .disc.spin{ animation:spin 3.2s linear infinite; }
       @keyframes spin{ to{ transform:rotate(360deg); } }
       @media (prefers-reduced-motion: reduce){ .disc.spin{ animation:none; } }
-      .np-text{ min-width:0; }
+      .np-text{ flex:1 1 auto; min-width:0; }
       .np-text .t{ font-weight:800; font-size:15.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .np-text .a{ color:var(--muted); font-size:12.5px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .status-pill{ margin-left:auto; flex:none; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; padding:6px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent); border:1px solid var(--line-soft); }
@@ -394,6 +394,7 @@
         .main-menu button{ text-align:center; }
       }
       .view-off{ display:none !important; }
+      .apk-hidden{ display:none !important; }
 
       /* ---------- bantuan / download / tentang ---------- */
       .help-h{ font-size:13.5px; font-weight:800; margin:16px 0 6px; }
@@ -562,14 +563,56 @@
         .knobs-grid{ gap:8px; }
         .preset-quick select{ max-width:58%; font-size:13px; }
         .power-box .lbl{ display:none; }
+        .now-playing{ gap:10px; align-items:flex-start; }
+        .disc{ width:44px; height:44px; }
+        .disc::after{ inset:16px; }
+        .np-text .t, .np-text .a{ white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+        .status-pill{ margin-top:2px; }
       }
+
+      /* ===== Tema & latar v3.4 ===== */
+      :root[data-theme="ungu"]{
+        --bg:#06060b; --bg-2:#0a0a13; --panel:#12121c; --panel-2:#171726; --panel-3:#20202f;
+        --line:#282840; --line-soft:#1e1e30; --text:#f2f1fa; --muted:#a5a3bd; --faint:#6f6d88;
+        --accent:#8b7cf6; --accent-2:#22d3ee; --accent-soft:rgba(139,124,246,.16); --track:#0a0a13; --thumb:#f4f2ff;
+      }
+      :root[data-theme="neon"]{
+        --bg:#020805; --bg-2:#04120a; --panel:#071a10; --panel-2:#0a2416; --panel-3:#0f2f1e;
+        --line:#1d4d33; --line-soft:#143824; --text:#eafff3; --muted:#93c9ab; --faint:#5d8a72;
+        --accent:#2bff88; --accent-2:#22d3ee; --accent-soft:rgba(43,255,136,.16);
+        --danger:#fb7185; --track:#02120a; --thumb:#eafff3; --shadow:0 18px 40px rgba(0,0,0,.55);
+      }
+      :root[data-theme="hitam"]{
+        --bg:#000000; --bg-2:#050505; --panel:#0a0a0a; --panel-2:#111111; --panel-3:#1a1a1a;
+        --line:#262626; --line-soft:#1a1a1a; --text:#f5f5f5; --muted:#a3a3a3; --faint:#6e6e6e;
+        --accent:#f5f5f5; --accent-2:#a3a3a3; --accent-soft:rgba(255,255,255,.12);
+        --danger:#fb7185; --track:#000000; --thumb:#ffffff; --shadow:0 18px 40px rgba(0,0,0,.6);
+      }
+      :root[data-theme="hitam"] .btn.primary, :root[data-theme="hitam"] .tbtn.play{ color:#000 !important; }
+      :root[data-theme="hitam"] .avatar{ color:#000; }
+      :root[data-theme="neon"] .power-box .state, :root[data-theme="hitam"] .power-box .state{ color:var(--accent); }
+      #knobGrad stop:nth-child(1){ stop-color:var(--accent); }
+      #knobGrad stop:nth-child(2){ stop-color:var(--accent-2); }
+
+      /* latar mengikuti warna tema aktif */
+      body{
+        background:
+          radial-gradient(900px 420px at 90% -8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+          radial-gradient(760px 420px at -8% 4%, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent 55%),
+          linear-gradient(180deg, var(--bg-2), var(--bg));
+      }
+      #bgCanvas{ position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; display:none; }
+      html[data-bg="spektrum"] #bgCanvas, html[data-bg="kurva"] #bgCanvas{ display:block; }
+      html[data-bg="polos"] body{ background:var(--bg); }
+      .wrap{ position:relative; z-index:1; }
     </style>
   </head>
   <body>
+    <canvas id="bgCanvas" aria-hidden="true"></canvas>
     <div class="wrap">
       <header class="top">
         <div class="title-block">
-          <h1>Equalizer <span class="thin">10-Band</span><span class="ver-badge">v3.3</span></h1>
+          <h1>Equalizer <span class="thin">10-Band</span><span class="ver-badge">v3.4</span></h1>
           <p data-i18n="tagline">Atur suara sesukamu — geser fader tiap frekuensi, pakai preset siap pakai, dan dengarkan hasilnya langsung dari demo bawaan, file musikmu, nada tes, atau suara latar dari mikrofon.</p>
         </div>
         <div class="power-box">
@@ -962,11 +1005,23 @@
           </div>
 
           <div class="set-row">
-            <div class="fx-text"><b data-i18n="lblTheme">Tema</b><span data-i18n="themeDesc">Terang, gelap, atau mengikuti sistem perangkat.</span></div>
+            <div class="fx-text"><b data-i18n="lblTheme">Tema</b><span data-i18n="themeDesc">Gelap Neon, Ungu-Cyan, Hitam Minimalis, Terang, atau Ikut Sistem.</span></div>
             <select id="themeSel" aria-label="Tema tampilan">
               <option value="system" data-i18n="themeSystem">Ikut sistem</option>
+              <option value="neon" data-i18n="themeNeon">Gelap Neon</option>
+              <option value="ungu" data-i18n="themeUngu">Ungu-Cyan</option>
+              <option value="hitam" data-i18n="themeHitam">Hitam Minimalis</option>
               <option value="light" data-i18n="themeLight">Terang</option>
-              <option value="dark" data-i18n="themeDark">Gelap</option>
+            </select>
+          </div>
+
+          <div class="set-row">
+            <div class="fx-text"><b data-i18n="lblBg">Latar aplikasi</b><span data-i18n="bgDesc">Bar spektrum bergerak &amp; kurva frekuensi mengikuti suara yang diputar; gradasi warna tema; atau polos.</span></div>
+            <select id="bgSel" aria-label="Latar aplikasi">
+              <option value="spektrum" data-i18n="bgSpectrum">Bar Spektrum Bergerak</option>
+              <option value="kurva" data-i18n="bgCurve">Kurva Frekuensi</option>
+              <option value="gradasi" data-i18n="bgGradient">Gradasi</option>
+              <option value="polos" data-i18n="bgPlain">Polos</option>
             </select>
           </div>
 
@@ -1035,16 +1090,16 @@
           <p class="help-h">Android (APK)</p>
           <p class="empty-note" style="margin-top:0">Tap tombol di bawah, file APK langsung terunduh tanpa perlu login. Buka file-nya untuk menginstal — kalau diminta, izinkan instal dari sumber tidak dikenal, dan abaikan peringatan Play Protect bila muncul. Untuk Android 8.0 ke atas.</p>
           <div class="dl-actions">
-            <a class="btn primary" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/download/v3.1/Aplikasi-Equalizer.apk">Download APK Android</a>
+            <a class="btn primary" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/download/v3.4/Aplikasi-Equalizer.apk">Download APK Android</a>
           </div>
           <p class="help-h">PC Windows</p>
           <p class="empty-note" style="margin-top:0">Versi PC berupa file ZIP berisi <b>Equalizer.exe</b> — ekstrak dulu, lalu klik dua kali, tanpa perlu instal. Kalau Windows menampilkan peringatan SmartScreen, pilih <b>More info → Run anyway</b>. File PC ada di bagian <b>Assets</b> pada halaman rilis GitHub.</p>
           <div class="dl-actions">
-            <a class="btn" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.1" target="_blank" rel="noopener">Buka Halaman Rilis (APK &amp; PC)</a>
+            <a class="btn" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.4" target="_blank" rel="noopener">Buka Halaman Rilis (APK &amp; PC)</a>
             <a class="btn" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer" target="_blank" rel="noopener">Repo GitHub (Kode Sumber Web)</a>
           </div>
           <p class="help-h">Cek Update</p>
-          <p class="empty-note" style="margin-top:0">Penasaran udah ada versi APK yang lebih baru? Tekan tombol di bawah — aplikasi akan memeriksa rilis terbaru di GitHub dan membandingkannya dengan versi yang sedang kamu pakai (3.3). Jujur ya: update APK tetap perlu tap instal sekali, tapi setelan &amp; akun lokalmu nggak hilang karena yang ditimpa aplikasi yang sama. Versi web selalu paling baru tanpa instal.</p>
+          <p class="empty-note" style="margin-top:0">Penasaran udah ada versi APK yang lebih baru? Tekan tombol di bawah — aplikasi akan memeriksa rilis terbaru di GitHub dan membandingkannya dengan versi yang sedang kamu pakai (3.4). Jujur ya: update APK tetap perlu tap instal sekali, tapi setelan &amp; akun lokalmu nggak hilang karena yang ditimpa aplikasi yang sama. Versi web selalu paling baru tanpa instal.</p>
           <div class="dl-actions">
             <button type="button" class="btn primary" data-check-update>Cek Update</button>
           </div>
@@ -1095,15 +1150,15 @@
               <h2><span class="dot"></span>Tentang</h2>
               <p class="sub">Info aplikasi &amp; versi yang sedang kamu pakai.</p>
             </div>
-            <span class="status-pill">Versi 3.3</span>
+            <span class="status-pill">Versi 3.4</span>
           </div>
           <div class="about-box" style="margin-top:0">
             <b data-i18n="aboutTitle">Tentang aplikasi</b><br />
-            <span data-i18n="aboutText">Aplikasi Equalizer versi 3.3 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) &amp; PC Windows bisa diunduh dari halaman rilis GitHub:</span>
-            <a href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.1" target="_blank" rel="noopener" data-i18n="aboutLink">Download APK &amp; versi PC</a>
+            <span data-i18n="aboutText">Aplikasi Equalizer versi 3.4 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) &amp; PC Windows bisa diunduh dari halaman rilis GitHub:</span>
+            <a href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.4" target="_blank" rel="noopener" data-i18n="aboutLink">Download APK &amp; versi PC</a>
           </div>
           <p class="help-h">Cek Update</p>
-          <p class="empty-note" style="margin-top:0">Tekan tombol ini buat memeriksa apakah ada rilis APK yang lebih baru dari versi 3.3 di GitHub.</p>
+          <p class="empty-note" style="margin-top:0">Tekan tombol ini buat memeriksa apakah ada rilis APK yang lebih baru dari versi 3.4 di GitHub.</p>
           <div class="dl-actions">
             <button type="button" class="btn primary" data-check-update>Cek Update</button>
           </div>
@@ -1118,6 +1173,7 @@
             <li>Spektrum suara real-time (batang/garis/gelombang) dengan meter puncak, frekuensi dominan, dan level dari suara yang sedang diputar.</li>
             <li>Bandingkan suara asli vs hasil EQ (tahan A/B), timer tidur, dan shortcut keyboard.</li>
             <li>Semua setelan tersimpan otomatis; ada akun lokal &amp; pengaturan tema dan bahasa.</li>
+            <li>Pilihan tema &amp; latar di menu Pengaturan: Gelap Neon, Ungu-Cyan, Hitam Minimalis, Terang, atau Ikut Sistem — dengan latar Bar Spektrum Bergerak, Kurva Frekuensi, Gradasi, atau Polos.</li>
           </ul>
         </section>
       </div>
@@ -1133,6 +1189,26 @@
     <script>
     (function(){
       "use strict";
+
+      /* ================= MODE APK ================= */
+      /* Di dalam APK, download dilakukan lewat link/web — jadi menu Download
+         (tombol di menu utama + panelnya) disembunyikan. Deteksi lewat bridge
+         native Android yang disuntikkan APK ke WebView. Di web & PC tidak ada
+         bridge itu, jadi menu Download tampil seperti biasa. */
+      var IS_APK = false;
+      try {
+        IS_APK = !!(
+          window.AndroidBridge ||
+          window.Android ||
+          (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.AndroidBridge)
+        );
+      } catch(e){ IS_APK = false; }
+      if (IS_APK){
+        var dlNavBtn = document.querySelector('.main-menu [data-view="download"]');
+        if (dlNavBtn) dlNavBtn.classList.add("apk-hidden");
+        var dlPanelEl = document.querySelector('[data-view-panel="download"]');
+        if (dlPanelEl) dlPanelEl.classList.add("apk-hidden");
+      }
 
       /* ================= DATA ================= */
       var FREQS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
@@ -1184,7 +1260,9 @@
       var SESSION_KEY = "aplikasi-equalizer:session:v1";
       var currentUser = null;      // username lowercase bila masuk, null = tamu
       var authTab = "login";       // login | register
-      var themePref = "system";    // system | light | dark
+      var themePref = "system";    // system | neon | ungu | hitam | light
+      var bgPref = "spektrum";     // spektrum | kurva | gradasi | polos
+      var accentHex = "#8b7cf6", accent2Hex = "#22d3ee"; // warna tema aktif (dari CSS var)
       var langPref = "id";         // id | en
       var vizQuality = "high";     // high | medium | low
       var vizFrame = 0;
@@ -1887,7 +1965,7 @@
           }
         }
 
-        var accent = dark ? "#2dd4bf" : "#0d9488";
+        var accent = accentHex;
         g.beginPath();
         for (var k6 = 0; k6 < N; k6++){
           var px = (k6 / (N - 1)) * W;
@@ -1897,7 +1975,7 @@
         }
         g.strokeStyle = accent; g.lineWidth = 2.2; g.stroke();
         g.lineTo(W, midY); g.lineTo(0, midY); g.closePath();
-        g.fillStyle = dark ? "rgba(45,212,191,.13)" : "rgba(13,148,136,.12)";
+        g.fillStyle = hexA(accentHex, .14);
         g.fill();
       }
 
@@ -1930,7 +2008,7 @@
         an.getFloatFrequencyData(floatData);
         an.getByteTimeDomainData(timeData);
         if (vizMode === "wave"){
-          g.beginPath(); g.strokeStyle = "#22d3ee"; g.lineWidth = 2;
+          g.beginPath(); g.strokeStyle = accent2Hex; g.lineWidth = 2;
           var step = Math.ceil(timeData.length / W);
           for (var x = 0; x < W; x++){
             var v = timeData[Math.floor(x * step)] / 255;
@@ -1962,13 +2040,13 @@
             for (var b2 = 0; b2 < bins; b2++){
               var h = Math.max(2, vals[b2] * (H - 14));
               var grad = g.createLinearGradient(0, H - h, 0, H);
-              grad.addColorStop(0, "#22d3ee"); grad.addColorStop(0.45, "#8b7cf6"); grad.addColorStop(1, "#5b4bc4");
+              grad.addColorStop(0, accent2Hex); grad.addColorStop(0.45, accentHex); grad.addColorStop(1, accentHex);
               g.fillStyle = grad;
               g.fillRect(b2 * bw + 1.5, H - h, Math.max(2, bw - 3), h);
               // tutup puncak: naik seketika, turun perlahan
               barCaps[b2] = Math.max(vals[b2], barCaps[b2] * 0.94);
               var capY = H - Math.max(2, barCaps[b2] * (H - 14));
-              g.fillStyle = "#a5f3fc";
+              g.fillStyle = accent2Hex;
               g.fillRect(b2 * bw + 1.5, Math.max(0, capY - 3), Math.max(2, bw - 3), 2.5);
             }
           } else {
@@ -1977,9 +2055,9 @@
               var x2 = (i / (bins - 1)) * W, y2 = H - v * (H - 14) - 4;
               if (i === 0) g.moveTo(x2, y2); else g.lineTo(x2, y2);
             });
-            g.strokeStyle = "#22d3ee"; g.lineWidth = 2; g.stroke();
+            g.strokeStyle = accent2Hex; g.lineWidth = 2; g.stroke();
             g.lineTo(W, H); g.lineTo(0, H); g.closePath();
-            g.fillStyle = "rgba(139,124,246,.18)"; g.fill();
+            g.fillStyle = hexA(accentHex, .18); g.fill();
           }
         }
         // meters — level & clipping dari data time-domain (sampel asli),
@@ -2274,7 +2352,7 @@
             limiter: els.limiterToggle.checked,
             reverb: els.reverb.value, balance: els.balance.value, clarity: els.clarity.value,
             viz: vizMode, repeat: repeatMode, custom: customPresets,
-            theme: themePref, lang: langPref, vizq: vizQuality
+            theme: themePref, bg: bgPref, lang: langPref, vizq: vizQuality
           }));
         } catch(e){}
       }
@@ -2318,24 +2396,41 @@
           els.loop.setAttribute("aria-pressed", repeatMode === "off" ? "false" : "true");
           els.loop.setAttribute("aria-label", "Ulangi: " + repeatLabel());
         }
-        if (s.theme === "system" || s.theme === "light" || s.theme === "dark"){ themePref = s.theme; $("themeSel").value = themePref; }
+        if (s.theme === "dark") s.theme = "ungu"; // migrasi tema lama (v3.3 ke bawah)
+        if (s.theme === "system" || s.theme === "light" || s.theme === "neon" || s.theme === "ungu" || s.theme === "hitam"){ themePref = s.theme; $("themeSel").value = themePref; }
+        if (s.bg === "spektrum" || s.bg === "kurva" || s.bg === "gradasi" || s.bg === "polos"){ bgPref = s.bg; $("bgSel").value = bgPref; }
         if (s.lang === "id" || s.lang === "en"){ langPref = s.lang; $("langSel").value = langPref; }
         if (s.vizq === "high" || s.vizq === "medium" || s.vizq === "low"){ vizQuality = s.vizq; $("vizQSel").value = vizQuality; }
-        applyTheme(); applyLang();
+        applyTheme(); applyBg(); applyLang();
         document.querySelectorAll("input[type=range].h").forEach(paintRange);
       }
 
       /* ================= TEMA, BAHASA, KUALITAS VISUALIZER ================= */
       function isDarkTheme(){
         var t = document.documentElement.getAttribute("data-theme");
-        if (t === "dark") return true;
         if (t === "light") return false;
+        if (t) return true;
         return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      }
+      function hexA(hex, a){
+        var h = String(hex || "").trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(h))
+          return "rgba(" + parseInt(h.slice(1, 3), 16) + "," + parseInt(h.slice(3, 5), 16) + "," + parseInt(h.slice(5, 7), 16) + "," + a + ")";
+        return h;
+      }
+      function refreshAccentCache(){
+        var cs = window.getComputedStyle(document.documentElement);
+        accentHex = (cs.getPropertyValue("--accent") || "").trim() || accentHex;
+        accent2Hex = (cs.getPropertyValue("--accent-2") || "").trim() || accent2Hex;
       }
       function applyTheme(){
         if (themePref === "system") document.documentElement.removeAttribute("data-theme");
         else document.documentElement.setAttribute("data-theme", themePref);
+        refreshAccentCache();
         drawCurve();
+      }
+      function applyBg(){
+        document.documentElement.setAttribute("data-bg", bgPref);
       }
       var LANG = {
         id: {
@@ -2348,8 +2443,10 @@
           profNote: "Preset & setelan yang kamu ubah sekarang tersimpan untuk akun ini dan akan kembali setiap kamu masuk di perangkat ini.",
           btnLogout: "Keluar", btnDelete: "Hapus Akun",
           setSub: "Tampilan, bahasa, dan pengelolaan setelan aplikasi.",
-          lblTheme: "Tema", themeDesc: "Terang, gelap, atau mengikuti sistem perangkat.",
-          themeSystem: "Ikut sistem", themeLight: "Terang", themeDark: "Gelap",
+          lblTheme: "Tema", themeDesc: "Gelap Neon, Ungu-Cyan, Hitam Minimalis, Terang, atau Ikut Sistem.",
+          themeSystem: "Ikut sistem", themeNeon: "Gelap Neon", themeUngu: "Ungu-Cyan", themeHitam: "Hitam Minimalis", themeLight: "Terang",
+          lblBg: "Latar aplikasi", bgDesc: "Bar spektrum bergerak & kurva frekuensi mengikuti suara yang diputar; gradasi warna tema; atau polos.",
+          bgSpectrum: "Bar Spektrum Bergerak", bgCurve: "Kurva Frekuensi", bgGradient: "Gradasi", bgPlain: "Polos",
           lblLang: "Bahasa tampilan", langDesc: "Mengubah bahasa judul, menu akun & pengaturan.",
           lblVizQ: "Kualitas visualizer", vizQDesc: "Rendah lebih hemat baterai & lancar di HP lama.",
           vizHigh: "Tinggi", vizMed: "Sedang", vizLow: "Rendah",
@@ -2358,7 +2455,7 @@
           lblReset: "Reset setelan", resetDesc: "Kembalikan fader, efek, tema & preset buatanmu ke awal (untuk akun yang sedang aktif).",
           btnReset: "Reset",
           aboutTitle: "Tentang aplikasi",
-          aboutText: "Aplikasi Equalizer versi 3.3 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) & PC Windows bisa diunduh dari halaman rilis GitHub:",
+          aboutText: "Aplikasi Equalizer versi 3.4 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) & PC Windows bisa diunduh dari halaman rilis GitHub:",
           aboutLink: "Download APK & versi PC"
         },
         en: {
@@ -2371,8 +2468,10 @@
           profNote: "Presets & settings you change now are saved for this account and come back whenever you sign in on this device.",
           btnLogout: "Sign Out", btnDelete: "Delete Account",
           setSub: "Appearance, language, and settings management.",
-          lblTheme: "Theme", themeDesc: "Light, dark, or follow the device system.",
-          themeSystem: "Follow system", themeLight: "Light", themeDark: "Dark",
+          lblTheme: "Theme", themeDesc: "Neon Dark, Purple-Cyan, Minimal Black, Light, or Follow System.",
+          themeSystem: "Follow system", themeNeon: "Neon Dark", themeUngu: "Purple-Cyan", themeHitam: "Minimal Black", themeLight: "Light",
+          lblBg: "App background", bgDesc: "Moving spectrum bars & a frequency curve that follow the playing sound; theme gradient; or plain.",
+          bgSpectrum: "Moving Spectrum Bars", bgCurve: "Frequency Curve", bgGradient: "Gradient", bgPlain: "Plain",
           lblLang: "Display language", langDesc: "Changes the language of headings, account & settings menus.",
           lblVizQ: "Visualizer quality", vizQDesc: "Low saves battery & runs smoother on older phones.",
           vizHigh: "High", vizMed: "Medium", vizLow: "Low",
@@ -2381,7 +2480,7 @@
           lblReset: "Reset settings", resetDesc: "Restore faders, effects, theme & your custom presets to defaults (for the currently active account).",
           btnReset: "Reset",
           aboutTitle: "About this app",
-          aboutText: "Equalizer App version 3.3 (web) — a 10-band equalizer with a full per-feature menu: presets, playlist, effects, system mode, and a local account. The Android (APK) & Windows PC versions can be downloaded from the GitHub release page:",
+          aboutText: "Equalizer App version 3.4 (web) — a 10-band equalizer with a full per-feature menu: presets, playlist, effects, system mode, and a local account. The Android (APK) & Windows PC versions can be downloaded from the GitHub release page:",
           aboutLink: "Download APK & PC version"
         }
       };
@@ -2555,7 +2654,14 @@
       });
 
       /* ================= PENGATURAN: EKSPOR / IMPOR / RESET ================= */
-      $("themeSel").addEventListener("change", function(){ themePref = $("themeSel").value; applyTheme(); saveSettings(); });
+      $("themeSel").addEventListener("change", function(){
+        themePref = $("themeSel").value; applyTheme(); saveSettings();
+        toast((langPref === "en" ? "Theme: " : "Tema: ") + $("themeSel").options[$("themeSel").selectedIndex].text);
+      });
+      $("bgSel").addEventListener("change", function(){
+        bgPref = $("bgSel").value; applyBg(); saveSettings();
+        toast((langPref === "en" ? "Background: " : "Latar: ") + $("bgSel").options[$("bgSel").selectedIndex].text);
+      });
       $("langSel").addEventListener("change", function(){ langPref = $("langSel").value; applyLang(); renderAccount(); saveSettings(); });
       $("vizQSel").addEventListener("change", function(){
         vizQuality = $("vizQSel").value; saveSettings();
@@ -2612,6 +2718,7 @@
         els.balance.value = 0; els.balanceVal.textContent = "Tengah";
         els.clarity.value = 0; els.clarityVal.textContent = "0.0 dB";
         themePref = "system"; $("themeSel").value = "system"; applyTheme();
+        bgPref = "spektrum"; $("bgSel").value = "spektrum"; applyBg();
         langPref = "id"; $("langSel").value = "id"; applyLang();
         vizQuality = "high"; $("vizQSel").value = "high";
         vizMode = "bars";
@@ -2627,6 +2734,7 @@
       var menuNames = { beranda:"Beranda", preset:"Preset", playlist:"Playlist", efek:"Efek", sistem:"Mode Sistem", pengaturan:"Pengaturan", akun:"Akun", download:"Download", bantuan:"Bantuan", tentang:"Tentang" };
       function showView(name){
         if (!menuNames[name]) name = "beranda";
+        if (name === "download" && IS_APK) name = "beranda";
         document.querySelectorAll("[data-view-panel]").forEach(function(p){
           p.classList.toggle("view-off", p.getAttribute("data-view-panel") !== name);
         });
@@ -2758,7 +2866,7 @@
       })();
 
       /* ================= CEK UPDATE (GitHub Releases) ================= */
-      var APP_VERSION = "3.3";
+      var APP_VERSION = "3.4";
       function parseVer(s){
         return String(s || "").replace(/^v/i, "").split(".").map(function(x){
           var n = parseInt(x, 10); return isNaN(n) ? 0 : n;
@@ -2821,9 +2929,80 @@
         b.addEventListener("click", checkUpdate);
       });
 
+      /* ================= LATAR BERGERAK (canvas di belakang konten) ================= */
+      var bgCanvas = $("bgCanvas"), bgCtx2 = bgCanvas ? bgCanvas.getContext("2d") : null;
+      var bgPhase = 0;
+      var bgReduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      function drawBg(){
+        requestAnimationFrame(drawBg);
+        if (!bgCtx2) return;
+        if (bgPref !== "spektrum" && bgPref !== "kurva") return;
+        var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        var W = window.innerWidth, H = window.innerHeight;
+        if (!W || !H) return;
+        if (bgCanvas.width !== Math.round(W * dpr) || bgCanvas.height !== Math.round(H * dpr)){
+          bgCanvas.width = Math.round(W * dpr); bgCanvas.height = Math.round(H * dpr);
+        }
+        var g = bgCtx2; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, W, H);
+        bgPhase += bgReduced ? 0 : 0.016;
+
+        // nilai per pita: dari analyser bila ada suara jalan, kalau tidak pola idle halus
+        var bins = 56, vals = [], haveData = false;
+        if (nodes && ctx && playing){
+          var an2 = nodes.analyser;
+          an2.getFloatFrequencyData(floatData);
+          var minDb2 = an2.minDecibels, dbRange2 = an2.maxDecibels - an2.minDecibels;
+          var minLog2 = Math.log10(20), maxLog2 = Math.log10(16000), nyq2 = ctx.sampleRate / 2;
+          for (var i = 0; i < bins; i++){
+            var f0 = Math.pow(10, minLog2 + (maxLog2 - minLog2) * i / bins);
+            var f1 = Math.pow(10, minLog2 + (maxLog2 - minLog2) * (i + 1) / bins);
+            var i0 = Math.max(1, Math.floor(f0 / nyq2 * floatData.length));
+            var i1 = Math.min(floatData.length - 1, Math.ceil(f1 / nyq2 * floatData.length));
+            var pk = -Infinity;
+            for (var j = i0; j <= i1; j++){ if (floatData[j] > pk) pk = floatData[j]; }
+            var nv = (pk - minDb2) / dbRange2;
+            vals.push(Math.pow(Math.max(0, Math.min(1, nv)), 0.72));
+          }
+          haveData = true;
+        }
+        if (!haveData){
+          for (var k = 0; k < bins; k++){
+            var v = 0.30 + 0.20 * Math.sin(bgPhase * 1.3 + k * 0.55) * Math.sin(bgPhase * 0.7 + k * 0.21)
+                  + 0.12 * Math.sin(bgPhase * 2.1 + k * 1.3);
+            vals.push(Math.max(0.05, Math.min(0.95, v)));
+          }
+        }
+
+        if (bgPref === "spektrum"){
+          var bw = W / bins;
+          var grad = g.createLinearGradient(0, 0, 0, H);
+          grad.addColorStop(0, accent2Hex); grad.addColorStop(1, accentHex);
+          g.globalAlpha = 0.30;
+          g.fillStyle = grad;
+          for (var b = 0; b < bins; b++){
+            var h = Math.max(2, vals[b] * H * 0.55);
+            g.fillRect(b * bw + 1.5, H - h, Math.max(2, bw - 3), h);
+          }
+          g.globalAlpha = 1;
+        } else {
+          g.beginPath();
+          for (var p = 0; p < bins; p++){
+            var x = (p / (bins - 1)) * W;
+            var y = H * 0.66 - vals[p] * H * 0.34;
+            if (p === 0) g.moveTo(x, y); else g.lineTo(x, y);
+          }
+          g.strokeStyle = accent2Hex; g.lineWidth = 2; g.globalAlpha = 0.55; g.stroke();
+          g.lineTo(W, H); g.lineTo(0, H); g.closePath();
+          g.fillStyle = hexA(accentHex, .12); g.globalAlpha = 1; g.fill();
+        }
+      }
+
       /* ================= INIT ================= */
       loadSession();
       restoreSettings();
+      applyBg();
+      refreshAccentCache();
       buildFaders();
       buildPresets();
       document.querySelectorAll("#presetGrid button").forEach(function(b){
@@ -2838,6 +3017,7 @@
       paintAllFaders();
       drawCurve();
       requestAnimationFrame(drawViz);
+      requestAnimationFrame(drawBg);
       // repaint faders once fonts/layout settle
       setTimeout(function(){ paintAllFaders(); drawCurve(); }, 120);
       // simpan otomatis semua setelan

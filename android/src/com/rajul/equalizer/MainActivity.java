@@ -41,7 +41,10 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         setContentView(webView);
-        webView.addJavascriptInterface(new EqBridge(), "AndroidEq");
+        EqBridge eqBridge = new EqBridge();
+        webView.addJavascriptInterface(eqBridge, "AndroidEq");
+        // Marker so the page hides the Download menu inside the APK (download via web link).
+        webView.addJavascriptInterface(eqBridge, "AndroidBridge");
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
