@@ -426,12 +426,150 @@
         .time-lab{ min-width:0; }
       }
     </style>
+    <style>
+      /* ===== Tampilan v3.3 — terinspirasi EQ mobile, identitas ungu-cyan sendiri ===== */
+      :root{
+        --bg:#06060b; --bg-2:#0a0a13; --panel:#12121c; --panel-2:#171726; --panel-3:#20202f;
+        --line:#282840; --line-soft:#1e1e30; --text:#f2f1fa; --muted:#a5a3bd; --faint:#6f6d88;
+        --accent:#8b7cf6; --accent-2:#22d3ee; --accent-soft:rgba(139,124,246,.16);
+        --track:#0a0a13; --thumb:#f4f2ff; --radius:24px;
+      }
+      @media (prefers-color-scheme: light){
+        :root{ --bg:#eef0f7; --bg-2:#e6e9f4; --panel:#ffffff; --panel-2:#f5f6fb; --panel-3:#e9ebf5; --line:#d5d8ea; --line-soft:#e2e4f0; --text:#17142a; --muted:#5d5a78; --faint:#9693ad; --accent:#6d5ce0; --accent-2:#0899bb; --accent-soft:rgba(109,92,224,.12); --track:#dde0ee; --thumb:#ffffff; }
+      }
+      :root[data-theme="dark"]{
+        --bg:#06060b; --bg-2:#0a0a13; --panel:#12121c; --panel-2:#171726; --panel-3:#20202f;
+        --line:#282840; --line-soft:#1e1e30; --text:#f2f1fa; --muted:#a5a3bd; --faint:#6f6d88;
+        --accent:#8b7cf6; --accent-2:#22d3ee; --accent-soft:rgba(139,124,246,.16); --track:#0a0a13; --thumb:#f4f2ff;
+      }
+      :root[data-theme="light"]{
+        --bg:#eef0f7; --bg-2:#e6e9f4; --panel:#ffffff; --panel-2:#f5f6fb; --panel-3:#e9ebf5;
+        --line:#d5d8ea; --line-soft:#e2e4f0; --text:#17142a; --muted:#5d5a78; --faint:#9693ad;
+        --accent:#6d5ce0; --accent-2:#0899bb; --accent-soft:rgba(109,92,224,.12); --track:#dde0ee; --thumb:#ffffff;
+      }
+      body{
+        background:
+          radial-gradient(900px 420px at 90% -8%, rgba(139,124,246,.16), transparent 60%),
+          radial-gradient(760px 420px at -8% 4%, rgba(34,211,238,.10), transparent 55%),
+          linear-gradient(180deg, var(--bg-2), var(--bg));
+      }
+      .wrap{ max-width:1060px; }
+      header.top{ align-items:center; padding:10px 2px 14px; }
+      .title-block h1{ font-size:clamp(34px,6vw,46px); letter-spacing:-.03em; }
+      .title-block h1 .thin{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+      .title-block p{ font-size:13.5px; }
+      .ver-badge{ display:inline-block; vertical-align:middle; font-size:11px; font-weight:800; letter-spacing:.06em; padding:4px 9px; border-radius:999px; background:var(--accent-soft); color:var(--accent); border:1px solid var(--line); margin-left:8px; }
+      .dots-btn{
+        width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:var(--panel);
+        color:var(--text); cursor:pointer; display:grid; place-items:center; flex:none; padding:0;
+      }
+      .dots-btn svg{ width:20px; height:20px; fill:currentColor; }
+      .dots-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+      .power-box{ border-radius:999px; }
+      .switch input:checked, .mini-switch input:checked{ background:linear-gradient(90deg,var(--accent),var(--accent-2)); border-color:transparent; }
+      .card{ border-radius:var(--radius); background:linear-gradient(180deg,var(--panel-2),var(--panel)); }
+      .card h2 .dot{ background:linear-gradient(135deg,var(--accent),var(--accent-2)); box-shadow:0 0 0 4px var(--accent-soft); }
+      .btn.primary, .tbtn.play{ background:linear-gradient(135deg,var(--accent),var(--accent-2)); border-color:transparent; color:#fff !important; }
+      .menu-bar{ border-radius:16px; backdrop-filter:blur(6px); }
+
+      /* urutan tampil di Beranda: EQ dulu, lalu knob, volume, pemutar, spektrum */
+      section[aria-label="Equalizer 10 band"]{ order:1; }
+      .knobs-section{ order:2; }
+      .volume-section{ order:3; }
+      section[aria-label="Pemutar audio"]{ order:4; }
+      section[aria-label="Visualisasi spektrum"]{ order:5; }
+
+      /* --- fader titik tipis ala referensi, warna sendiri --- */
+      .curve-wrap{ background:transparent; border:0; padding:0; margin-bottom:0; }
+      canvas#curve{ height:86px; }
+      .eq-bands{ padding-top:4px; }
+      .band .val{ font-size:12px; color:var(--muted); }
+      .band .val.pos{ color:var(--accent); }
+      .band .val.neg{ color:var(--accent-2); }
+      .fader{
+        height:216px; max-width:40px; background:transparent; border:0; border-radius:0; cursor:ns-resize;
+      }
+      .fader .rail-line{ width:3px; margin-left:-1.5px; top:6px; bottom:6px; background:var(--line); box-shadow:none; border-radius:99px; }
+      .fader .fill{ width:3px; margin-left:-1.5px; background:linear-gradient(180deg,var(--accent-2),var(--accent)); }
+      .fader .fill.neg{ background:linear-gradient(180deg,var(--accent),var(--accent-2)); }
+      .fader .zero{ left:2px; right:2px; background:var(--line); opacity:.8; }
+      .fader .cap{
+        width:21px; height:21px; border-radius:50%; transform:translate(-50%,-50%);
+        background:var(--panel); border:3px solid var(--accent);
+        box-shadow:0 0 0 4px var(--accent-soft), 0 3px 8px rgba(0,0,0,.4);
+      }
+      .fader .cap::after{ display:none; }
+      .band .freq{ font-size:12px; color:var(--muted); font-weight:700; }
+      .band .freq small{ display:inline; font-size:9px; margin-left:1px; }
+
+      /* --- baris preset cepat di kartu EQ --- */
+      .preset-quick{
+        display:flex; align-items:center; justify-content:space-between; gap:14px;
+        border-top:1px solid var(--line-soft); margin-top:14px; padding-top:14px; flex-wrap:wrap;
+      }
+      .preset-quick .pq-label{ font-size:14px; font-weight:800; }
+      .preset-quick .pq-label small{ display:block; font-size:11.5px; font-weight:600; color:var(--muted); margin-top:2px; }
+      .preset-quick select{
+        font:inherit; font-size:14px; font-weight:700; color:var(--text); background:var(--panel-3);
+        border:1px solid var(--line); border-radius:12px; padding:10px 12px; min-height:44px; cursor:pointer; max-width:62%;
+      }
+      .preset-quick select:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+      /* --- tiga knob bundar --- */
+      .knobs-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+      .knob-card{
+        background:var(--panel-2); border:1px solid var(--line-soft); border-radius:20px;
+        padding:16px 10px 14px; display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center;
+      }
+      .knob{ position:relative; width:96px; height:96px; cursor:ns-resize; touch-action:none; border-radius:50%; flex:none; }
+      .knob:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+      .knob svg{ width:96px; height:96px; display:block; transform:rotate(135deg); }
+      .knob circle{ fill:none; stroke-width:6; stroke-linecap:round; }
+      .knob .knob-bg{ stroke:var(--line); stroke-dasharray:213.6; stroke-dashoffset:53.4; }
+      .knob .knob-arc{ stroke:url(#knobGrad); stroke-dasharray:213.6; stroke-dashoffset:160; transition:stroke-dashoffset .12s; }
+      .knob-pct{
+        position:absolute; inset:0; display:grid; place-items:center;
+        font-family:"JetBrains Mono",ui-monospace,monospace; font-weight:700; font-size:17px; color:var(--text);
+      }
+      .knob-name{ font-size:14.5px; font-weight:800; line-height:1.2; }
+      .knob-sub{ font-size:11.5px; color:var(--muted); line-height:1.35; margin-top:-6px; }
+
+      /* --- kartu volume --- */
+      .volume-section .vol-row{ margin-top:6px; background:transparent; border:0; padding:6px 2px 2px; }
+      .volume-section input[type="range"].h{ height:8px; }
+      .volume-section input[type="range"].h::-webkit-slider-thumb{ width:24px; height:24px; border:3px solid var(--accent-2); background:var(--thumb); }
+      .volume-section input[type="range"].h::-moz-range-thumb{ width:20px; height:20px; border:3px solid var(--accent-2); }
+      .volume-ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--faint); padding:0 2px; margin-top:2px; }
+
+      /* --- cek update --- */
+      .update-status{ margin-top:12px; font-size:13.5px; line-height:1.55; color:var(--muted); }
+      .update-status:empty{ margin-top:0; }
+      .update-status .upd-box{
+        background:var(--panel-2); border:1px solid var(--line-soft); border-radius:12px; padding:12px 14px;
+      }
+      .update-status .upd-box b{ color:var(--text); }
+      .update-status .upd-box.new{ border-color:var(--accent); background:var(--accent-soft); }
+      .update-status .dl-actions{ margin-top:10px; }
+
+      @media (max-width:560px){
+        .fader{ height:178px; }
+        .fader .cap{ width:19px; height:19px; }
+        .knob, .knob svg{ width:78px; height:78px; }
+        .knob-pct{ font-size:14.5px; }
+        .knob-name{ font-size:12.5px; }
+        .knob-sub{ font-size:10.5px; }
+        .knob-card{ padding:12px 6px 12px; gap:8px; border-radius:16px; }
+        .knobs-grid{ gap:8px; }
+        .preset-quick select{ max-width:58%; font-size:13px; }
+        .power-box .lbl{ display:none; }
+      }
+    </style>
   </head>
   <body>
     <div class="wrap">
       <header class="top">
         <div class="title-block">
-          <h1>Equalizer <span class="thin">10-Band</span></h1>
+          <h1>Equalizer <span class="thin">10-Band</span><span class="ver-badge">v3.3</span></h1>
           <p data-i18n="tagline">Atur suara sesukamu — geser fader tiap frekuensi, pakai preset siap pakai, dan dengarkan hasilnya langsung dari file musikmu, demo bawaan, atau mikrofon.</p>
         </div>
         <div class="power-box">
@@ -441,6 +579,9 @@
             <input type="checkbox" id="powerToggle" checked aria-label="Aktifkan atau matikan equalizer" />
           </label>
         </div>
+        <button type="button" class="dots-btn" id="dotsBtn" aria-label="Buka menu utama">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="19" r="2.1"/></svg>
+        </button>
       </header>
 
       <div class="menu-bar">
@@ -531,12 +672,6 @@
           </div>
 
           <div class="vol-row">
-            <label for="masterVol">Volume</label>
-            <input type="range" class="h" id="masterVol" min="0" max="100" value="80" aria-label="Volume utama" />
-            <span class="vv mono" id="masterVolVal">80%</span>
-          </div>
-
-          <div class="vol-row">
             <label for="sleepSel">Timer Tidur</label>
             <select id="sleepSel" aria-label="Timer tidur — musik berhenti otomatis">
               <option value="0">Mati</option>
@@ -605,6 +740,66 @@
             <div class="eq-bands" id="eqBands"></div>
           </div>
           <div class="scale-row"><span>+12 dB</span><span>rentang tiap band: −12 s/d +12 dB</span><span>−12 dB</span></div>
+
+          <div class="preset-quick">
+            <span class="pq-label">Preset cepat<small>Pilih karakter suara, fader langsung ngikutin</small></span>
+            <select id="quickPresetSel" aria-label="Pilih preset equalizer"></select>
+          </div>
+        </section>
+
+        <!-- KNOB CEPAT -->
+        <section class="card span2 knobs-section" data-view-panel="beranda" aria-label="Kenop efek cepat">
+          <div class="card-head">
+            <div>
+              <h2><span class="dot"></span>Kenop Efek</h2>
+              <p class="sub">Seret kenopnya ke atas/bawah buat atur persennya. Setelan lengkapnya tetap ada di menu Efek.</p>
+            </div>
+          </div>
+          <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="knobGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs></svg>
+          <div class="knobs-grid">
+            <div class="knob-card">
+              <div class="knob" data-knob="bass" tabindex="0" role="slider" aria-label="Kenop bass dalam" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                <svg viewBox="0 0 84 84"><circle class="knob-bg" cx="42" cy="42" r="34"/><circle class="knob-arc" cx="42" cy="42" r="34"/></svg>
+                <div class="knob-pct" id="knobBassPct">50%</div>
+              </div>
+              <label class="mini-switch"><input type="checkbox" id="knobBassSw" checked aria-label="Aktifkan bass dalam" /></label>
+              <div class="knob-name">Bass Dalam</div>
+              <div class="knob-sub">Peningkatan bass di nada rendah</div>
+            </div>
+            <div class="knob-card">
+              <div class="knob" data-knob="clarity" tabindex="0" role="slider" aria-label="Kenop detail jernih" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                <svg viewBox="0 0 84 84"><circle class="knob-bg" cx="42" cy="42" r="34"/><circle class="knob-arc" cx="42" cy="42" r="34"/></svg>
+                <div class="knob-pct" id="knobClarityPct">50%</div>
+              </div>
+              <label class="mini-switch"><input type="checkbox" id="knobClaritySw" checked aria-label="Aktifkan detail jernih" /></label>
+              <div class="knob-name">Detail Jernih</div>
+              <div class="knob-sub">Kejernihan vokal &amp; nada tinggi</div>
+            </div>
+            <div class="knob-card">
+              <div class="knob" data-knob="virt" tabindex="0" role="slider" aria-label="Kenop ruang virtual" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35">
+                <svg viewBox="0 0 84 84"><circle class="knob-bg" cx="42" cy="42" r="34"/><circle class="knob-arc" cx="42" cy="42" r="34"/></svg>
+                <div class="knob-pct" id="knobVirtPct">35%</div>
+              </div>
+              <label class="mini-switch"><input type="checkbox" id="knobVirtSw" checked aria-label="Aktifkan ruang virtual" /></label>
+              <div class="knob-name">Ruang Virtual</div>
+              <div class="knob-sub">Gema halus, suara terasa lega</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VOLUME -->
+        <section class="card span2 volume-section" data-view-panel="beranda" aria-label="Volume utama">
+          <div class="card-head">
+            <div>
+              <h2><span class="dot"></span>Volume</h2>
+              <p class="sub">Volume utama pemutar di halaman ini.</p>
+            </div>
+            <span class="vv mono" id="masterVolVal" style="font-size:15px;font-weight:700">80%</span>
+          </div>
+          <div class="vol-row">
+            <input type="range" class="h" id="masterVol" min="0" max="100" value="80" aria-label="Volume utama" />
+          </div>
+          <div class="volume-ends"><span>Senyap</span><span>Maksimal</span></div>
         </section>
 
         <!-- PRESETS -->
@@ -841,6 +1036,12 @@
             <a class="btn" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.1" target="_blank" rel="noopener">Buka Halaman Rilis (APK &amp; PC)</a>
             <a class="btn" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer" target="_blank" rel="noopener">Repo GitHub (Kode Sumber Web)</a>
           </div>
+          <p class="help-h">Cek Update</p>
+          <p class="empty-note" style="margin-top:0">Penasaran udah ada versi APK yang lebih baru? Tekan tombol di bawah — aplikasi akan memeriksa rilis terbaru di GitHub dan membandingkannya dengan versi yang sedang kamu pakai (3.3). Jujur ya: update APK tetap perlu tap instal sekali, tapi setelan &amp; akun lokalmu nggak hilang karena yang ditimpa aplikasi yang sama. Versi web selalu paling baru tanpa instal.</p>
+          <div class="dl-actions">
+            <button type="button" class="btn primary" data-check-update>Cek Update</button>
+          </div>
+          <div class="update-status" data-update-status aria-live="polite"></div>
         </section>
 
         <!-- BANTUAN -->
@@ -885,13 +1086,20 @@
               <h2><span class="dot"></span>Tentang</h2>
               <p class="sub">Info aplikasi &amp; versi yang sedang kamu pakai.</p>
             </div>
-            <span class="status-pill">Versi 3.2</span>
+            <span class="status-pill">Versi 3.3</span>
           </div>
           <div class="about-box" style="margin-top:0">
             <b data-i18n="aboutTitle">Tentang aplikasi</b><br />
-            <span data-i18n="aboutText">Aplikasi Equalizer versi 3.2 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) &amp; PC Windows bisa diunduh dari halaman rilis GitHub:</span>
+            <span data-i18n="aboutText">Aplikasi Equalizer versi 3.3 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) &amp; PC Windows bisa diunduh dari halaman rilis GitHub:</span>
             <a href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.1" target="_blank" rel="noopener" data-i18n="aboutLink">Download APK &amp; versi PC</a>
           </div>
+          <p class="help-h">Cek Update</p>
+          <p class="empty-note" style="margin-top:0">Tekan tombol ini buat memeriksa apakah ada rilis APK yang lebih baru dari versi 3.3 di GitHub.</p>
+          <div class="dl-actions">
+            <button type="button" class="btn primary" data-check-update>Cek Update</button>
+          </div>
+          <div class="update-status" data-update-status aria-live="polite"></div>
+          <div class="honest-note" style="margin-top:14px"><b>Jujur ya, soal update:</b> APK <b>nggak bisa update sendiri diam-diam</b> — kalau ada versi baru, kamu tetap perlu <b>tap instal sekali</b> dari file APK terbarunya. Tapi tenang, karena yang ditimpa itu aplikasi yang sama, <b>setelan equalizer, preset, dan akun lokalmu nggak hilang</b>. Beda cerita sama <b>versi web</b>: halaman ini selalu versi paling baru setiap dibuka, tanpa perlu instal apa pun.</div>
           <p class="help-h">Fitur utama</p>
           <ul class="help-list">
             <li>Equalizer grafik 10-band (31 Hz – 16 kHz) plus preamp, dengan kurva respons real-time.</li>
@@ -1092,7 +1300,7 @@
       function applyFx(){
         if (!nodes) return;
         var on = effOn();
-        nodes.bass.gain.setTargetAtTime(els.bassToggle.checked && on ? 6 : 0, ctx.currentTime, 0.03);
+        nodes.bass.gain.setTargetAtTime(els.bassToggle.checked && on ? (window.__bassPct != null ? window.__bassPct * 0.12 : 6) : 0, ctx.currentTime, 0.03);
         nodes.clarity.gain.setTargetAtTime(on ? parseFloat(els.clarity.value) : 0, ctx.currentTime, 0.03);
         var limOn = els.limiterToggle.checked;
         nodes.limiter.threshold.setTargetAtTime(limOn ? -3 : 0, ctx.currentTime, 0.03);
@@ -1500,6 +1708,7 @@
 
       /* ================= PRESETS ================= */
       function buildPresets(){
+        var qs = $("quickPresetSel");
         PRESETS.forEach(function(p){
           var b = document.createElement("button");
           b.type = "button";
@@ -1507,7 +1716,19 @@
           b.setAttribute("aria-pressed", p.name === "Flat" ? "true" : "false");
           b.addEventListener("click", function(){ applyPreset(p.name, p.v); });
           els.presetGrid.appendChild(b);
+          if (qs){
+            var opt = document.createElement("option");
+            opt.value = p.name; opt.textContent = p.name;
+            qs.appendChild(opt);
+          }
         });
+        if (qs){
+          qs.value = activePreset;
+          qs.addEventListener("change", function(){
+            for (var i = 0; i < PRESETS.length; i++)
+              if (PRESETS[i].name === qs.value){ applyPreset(PRESETS[i].name, PRESETS[i].v); break; }
+          });
+        }
       }
       function applyPreset(name, values){
         activePreset = name;
@@ -1515,6 +1736,7 @@
         document.querySelectorAll("#presetGrid button").forEach(function(b){
           b.setAttribute("aria-pressed", b.textContent.indexOf(name) === 0 ? "true" : "false");
         });
+        var qs2 = $("quickPresetSel"); if (qs2) qs2.value = name;
         drawCurve();
         toast("Preset diterapkan: " + name);
       }
@@ -2060,7 +2282,7 @@
           lblReset: "Reset setelan", resetDesc: "Kembalikan fader, efek, tema & preset buatanmu ke awal (untuk akun yang sedang aktif).",
           btnReset: "Reset",
           aboutTitle: "Tentang aplikasi",
-          aboutText: "Aplikasi Equalizer versi 3.2 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) & PC Windows bisa diunduh dari halaman rilis GitHub:",
+          aboutText: "Aplikasi Equalizer versi 3.3 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) & PC Windows bisa diunduh dari halaman rilis GitHub:",
           aboutLink: "Download APK & versi PC"
         },
         en: {
@@ -2083,7 +2305,7 @@
           lblReset: "Reset settings", resetDesc: "Restore faders, effects, theme & your custom presets to defaults (for the currently active account).",
           btnReset: "Reset",
           aboutTitle: "About this app",
-          aboutText: "Equalizer App version 3.2 (web) — a 10-band equalizer with a full per-feature menu: presets, playlist, effects, system mode, and a local account. The Android (APK) & Windows PC versions can be downloaded from the GitHub release page:",
+          aboutText: "Equalizer App version 3.3 (web) — a 10-band equalizer with a full per-feature menu: presets, playlist, effects, system mode, and a local account. The Android (APK) & Windows PC versions can be downloaded from the GitHub release page:",
           aboutLink: "Download APK & PC version"
         }
       };
@@ -2150,6 +2372,8 @@
           b.setAttribute("aria-pressed", activePreset !== "Kustom" && b.textContent.indexOf(activePreset) === 0 ? "true" : "false");
         });
         if (nodes){ applyPower(); applyFx(); }
+        if (typeof syncKnobsFromControls === "function") syncKnobsFromControls();
+        var qsr = $("quickPresetSel"); if (qsr) qsr.value = activePreset;
         drawCurve();
       }
       function switchUser(name){
@@ -2351,6 +2575,176 @@
         els.fileInput.click();
       });
 
+      /* ================= KENOP CEPAT & MENU TITIK TIGA (v3.3) ================= */
+      var KNOB_C = 213.6;
+      var knobState = { bass: 50, clarity: 50, virt: 35 };
+      var knobSaved = { clarity: 50, virt: 35 };
+      function knobPaint(name){
+        var el = document.querySelector('.knob[data-knob="' + name + '"]');
+        if (!el) return;
+        var pct = knobState[name];
+        var arc = el.querySelector(".knob-arc");
+        if (arc) arc.style.strokeDashoffset = (KNOB_C * (1 - 0.75 * pct / 100)).toFixed(1);
+        el.setAttribute("aria-valuenow", Math.round(pct));
+        var lab = $(name === "bass" ? "knobBassPct" : (name === "clarity" ? "knobClarityPct" : "knobVirtPct"));
+        if (lab) lab.textContent = Math.round(pct) + "%";
+      }
+      function knobApply(name, pct, silent){
+        pct = Math.max(0, Math.min(100, pct));
+        knobState[name] = pct;
+        knobPaint(name);
+        if (name === "bass"){
+          window.__bassPct = pct;
+          if (nodes) applyFx();
+        } else if (name === "clarity"){
+          var db = pct / 100 * 16 - 8;
+          els.clarity.value = db;
+          els.clarityVal.textContent = fmtDb(db);
+          paintRange(els.clarity);
+          if (nodes) applyFx(); else drawCurve();
+        } else if (name === "virt"){
+          var rv = Math.round(pct * 0.6);
+          els.reverb.value = rv;
+          els.reverbVal.textContent = rv + "%";
+          paintRange(els.reverb);
+          if (nodes) applyFx();
+        }
+        if (!silent) saveSettingsSoon();
+      }
+      var saveSoonT = null;
+      function saveSettingsSoon(){ clearTimeout(saveSoonT); saveSoonT = setTimeout(saveSettings, 400); }
+      function syncKnobsFromControls(){
+        window.__bassPct = knobState.bass;
+        knobState.clarity = (parseFloat(els.clarity.value) + 8) / 16 * 100;
+        knobState.virt = parseFloat(els.reverb.value) / 0.6;
+        $("knobBassSw").checked = els.bassToggle.checked;
+        knobPaint("bass"); knobPaint("clarity"); knobPaint("virt");
+      }
+      (function initKnobs(){
+        ["bass","clarity","virt"].forEach(function(name){
+          var el = document.querySelector('.knob[data-knob="' + name + '"]');
+          if (!el) return;
+          var drag = null;
+          el.addEventListener("pointerdown", function(e){
+            drag = { y: e.clientY, pct: knobState[name] };
+            el.setPointerCapture(e.pointerId); e.preventDefault();
+          });
+          el.addEventListener("pointermove", function(e){
+            if (drag) knobApply(name, drag.pct + (drag.y - e.clientY) * 0.55);
+          });
+          ["pointerup","pointercancel"].forEach(function(ev){ el.addEventListener(ev, function(){ drag = null; }); });
+          el.addEventListener("wheel", function(e){
+            e.preventDefault();
+            knobApply(name, knobState[name] + (e.deltaY < 0 ? 3 : -3));
+          }, { passive:false });
+          el.addEventListener("keydown", function(e){
+            var d = 0;
+            if (e.key === "ArrowUp" || e.key === "ArrowRight") d = 2;
+            else if (e.key === "ArrowDown" || e.key === "ArrowLeft") d = -2;
+            else if (e.key === "PageUp") d = 10;
+            else if (e.key === "PageDown") d = -10;
+            else if (e.key === "Home"){ knobApply(name, 100); e.preventDefault(); return; }
+            else if (e.key === "End"){ knobApply(name, 0); e.preventDefault(); return; }
+            if (d){ knobApply(name, knobState[name] + d); e.preventDefault(); }
+          });
+          knobPaint(name);
+        });
+        window.__bassPct = knobState.bass;
+        $("knobBassSw").addEventListener("change", function(){
+          els.bassToggle.checked = $("knobBassSw").checked;
+          ensureCtx(); applyFx();
+          toast(els.bassToggle.checked ? "Bass Dalam aktif" : "Bass Dalam mati");
+        });
+        els.bassToggle.addEventListener("change", function(){ $("knobBassSw").checked = els.bassToggle.checked; });
+        $("knobClaritySw").addEventListener("change", function(){
+          if ($("knobClaritySw").checked){ knobApply("clarity", knobSaved.clarity || 50); }
+          else { knobSaved.clarity = knobState.clarity; knobApply("clarity", 50); }
+        });
+        $("knobVirtSw").addEventListener("change", function(){
+          if ($("knobVirtSw").checked){ knobApply("virt", knobSaved.virt || 35); }
+          else { knobSaved.virt = knobState.virt; knobApply("virt", 0); }
+        });
+        els.clarity.addEventListener("input", function(){
+          knobState.clarity = (parseFloat(els.clarity.value) + 8) / 16 * 100;
+          knobPaint("clarity");
+        });
+        els.reverb.addEventListener("input", function(){
+          knobState.virt = parseFloat(els.reverb.value) / 0.6;
+          knobPaint("virt");
+        });
+        var dots = $("dotsBtn");
+        if (dots) dots.addEventListener("click", function(){
+          var menu = $("mainMenu");
+          var open = menu.classList.toggle("open");
+          $("menuToggle").setAttribute("aria-expanded", open ? "true" : "false");
+          document.querySelector(".menu-bar").scrollIntoView({ behavior:"smooth", block:"start" });
+        });
+      })();
+
+      /* ================= CEK UPDATE (GitHub Releases) ================= */
+      var APP_VERSION = "3.3";
+      function parseVer(s){
+        return String(s || "").replace(/^v/i, "").split(".").map(function(x){
+          var n = parseInt(x, 10); return isNaN(n) ? 0 : n;
+        });
+      }
+      function verNewer(a, b){
+        var pa = parseVer(a), pb = parseVer(b), n = Math.max(pa.length, pb.length);
+        for (var i = 0; i < n; i++){
+          var x = pa[i] || 0, y = pb[i] || 0;
+          if (x > y) return true;
+          if (x < y) return false;
+        }
+        return false;
+      }
+      function renderUpdateStatus(html){
+        document.querySelectorAll("[data-update-status]").forEach(function(box){ box.innerHTML = html; });
+      }
+      function checkUpdate(){
+        renderUpdateStatus('<div class="upd-box">Lagi memeriksa rilis terbaru di GitHub…</div>');
+        document.querySelectorAll("[data-check-update]").forEach(function(b){ b.disabled = true; });
+        fetch("https://api.github.com/repos/gusionsimarmata456-cmd/aplikasi-equalizer/releases/latest", {
+          headers: { "Accept": "application/vnd.github+json" }
+        }).then(function(res){
+          if (!res.ok) throw new Error("http " + res.status);
+          return res.json();
+        }).then(function(rel){
+          var latest = String(rel.tag_name || "").replace(/^v/i, "");
+          if (!latest) throw new Error("no tag");
+          if (verNewer(latest, APP_VERSION)){
+            var apkUrl = "";
+            if (Array.isArray(rel.assets)){
+              for (var i = 0; i < rel.assets.length; i++){
+                if (/\.apk$/i.test(rel.assets[i].name || "")){ apkUrl = rel.assets[i].browser_download_url; break; }
+              }
+            }
+            if (!apkUrl) apkUrl = rel.html_url;
+            renderUpdateStatus(
+              '<div class="upd-box new"><b>Ada versi baru: v' + latest + '</b> (kamu lagi pakai v' + APP_VERSION + '). ' +
+              'Download APK terbarunya, lalu tap instal sekali — ditimpa ke aplikasi yang sama, jadi setelan, preset &amp; akun lokalmu tetap aman, nggak hilang.' +
+              '<div class="dl-actions"><a class="btn primary" href="' + apkUrl + '">Download APK v' + latest + ' Terbaru</a>' +
+              ' <a class="btn" href="' + rel.html_url + '" target="_blank" rel="noopener">Lihat Catatan Rilis</a></div></div>'
+            );
+            toast("Ada update: versi " + latest + " tersedia");
+          } else {
+            renderUpdateStatus(
+              '<div class="upd-box"><b>Kamu sudah pakai versi terbaru.</b> Rilis paling baru di GitHub: v' + latest +
+              ' · versi kamu: v' + APP_VERSION + '. Versi web ini juga selalu paling baru setiap dibuka, tanpa instal.</div>'
+            );
+          }
+        }).catch(function(){
+          renderUpdateStatus(
+            '<div class="upd-box">Belum bisa memeriksa update sekarang — mungkin lagi offline atau GitHub lagi sibuk. Coba lagi nanti, atau cek langsung di ' +
+            '<a href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">halaman rilis GitHub</a>.</div>'
+          );
+        }).then(function(){
+          document.querySelectorAll("[data-check-update]").forEach(function(b){ b.disabled = false; });
+        });
+      }
+      document.querySelectorAll("[data-check-update]").forEach(function(b){
+        b.addEventListener("click", checkUpdate);
+      });
+
       /* ================= INIT ================= */
       loadSession();
       restoreSettings();
@@ -2362,6 +2756,8 @@
       renderCustom();
       renderAccount();
       renderPlaylist();
+      syncKnobsFromControls();
+      var qsInit = $("quickPresetSel"); if (qsInit) qsInit.value = activePreset;
       showView("beranda");
       paintAllFaders();
       drawCurve();

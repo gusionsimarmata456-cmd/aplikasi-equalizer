@@ -89,13 +89,22 @@
     }
     var preamp = el('preamp') ? parseFloat(el('preamp').value) || 0 : 0;
     var bass = el('bassToggle') ? !!el('bassToggle').checked : false;
+    // v3.3 knobs: Bass Dalam % drives native BassBoost strength; the knob
+    // switch is synced with bassToggle by the page, but honour either.
+    var bassKnob = document.querySelector('.knob[data-knob="bass"]');
+    var bassPct = bassKnob ? parseFloat(bassKnob.getAttribute('aria-valuenow')) : NaN;
+    if (isNaN(bassPct)) bassPct = (typeof window.__bassPct === 'number') ? window.__bassPct : 65;
+    if (el('knobBassSw') && !el('knobBassSw').checked) bass = false;
     var clarity = el('clarity') ? parseFloat(el('clarity').value) || 0 : 0;
+    // Detail Jernih knob writes the clarity slider; Ruang Virtual knob writes
+    // reverbAmt (pct*0.6), so reading the sliders keeps both in sync.
     var reverb = el('reverbAmt') ? parseFloat(el('reverbAmt').value) || 0 : 0;
+    if (el('knobVirtSw') && !el('knobVirtSw').checked) reverb = 0;
     var power = el('powerToggle') ? !!el('powerToggle').checked : true;
     var ab = el('abBtn');
     if (ab && (ab.classList.contains('holding') || ab.getAttribute('aria-pressed') === 'true')) power = false;
     return {
-      gains: gains, preamp: preamp, bass: bass,
+      gains: gains, preamp: preamp, bass: bass, bassPct: bassPct,
       clarity: clarity, reverb: reverb, power: power
     };
   }

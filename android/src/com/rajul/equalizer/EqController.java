@@ -37,6 +37,7 @@ public final class EqController {
     private final float[] gainsDb = new float[10];
     private float preampDb = 0f;
     private boolean bassOn = false;
+    private float bassPct = 65f;
     private float clarityDb = 0f;
     private float reverbPct = 0f;
 
@@ -59,6 +60,7 @@ public final class EqController {
         powerOn = p.getBoolean("power", true);
         preampDb = p.getFloat("preamp", 0f);
         bassOn = p.getBoolean("bass", false);
+        bassPct = p.getFloat("bassPct", 65f);
         clarityDb = p.getFloat("clarity", 0f);
         reverbPct = p.getFloat("reverb", 0f);
         String csv = p.getString("gains", "");
@@ -84,6 +86,7 @@ public final class EqController {
                 .putBoolean("power", powerOn)
                 .putFloat("preamp", preampDb)
                 .putBoolean("bass", bassOn)
+                .putFloat("bassPct", bassPct)
                 .putFloat("clarity", clarityDb)
                 .putFloat("reverb", reverbPct)
                 .putString("gains", sb.toString())
@@ -102,7 +105,7 @@ public final class EqController {
     }
 
     public synchronized void updateState(Context ctx, float[] gains, float preamp,
-                                         boolean bass, float clarity, float reverb,
+                                         boolean bass, float bassPct, float clarity, float reverb,
                                          boolean power) {
         if (gains != null) {
             for (int i = 0; i < gainsDb.length && i < gains.length; i++) {
@@ -111,6 +114,7 @@ public final class EqController {
         }
         preampDb = clamp(preamp, -12f, 12f);
         bassOn = bass;
+        this.bassPct = clamp(bassPct, 0f, 100f);
         clarityDb = clamp(clarity, -8f, 8f);
         reverbPct = clamp(reverb, 0f, 60f);
         powerOn = power;
@@ -204,8 +208,8 @@ public final class EqController {
 
         if (bassBoost != null) {
             try {
-                // Web UI bass boost is a fixed +6 dB lowshelf; map to strength.
-                short strength = (active && bassOn) ? (short) 650 : (short) 0;
+                // v3.3 Bass Dalam knob % maps to BassBoost strength (0-1000).
+                short strength = (active && bassOn) ? (short) Math.round(bassPct * 10f) : (short) 0;
                 if (bassOk) bassBoost.setStrength(strength);
                 bassBoost.setEnabled(active && bassOn);
             } catch (Throwable t) {

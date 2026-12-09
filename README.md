@@ -19,3 +19,6 @@ Panel Pengaturan (tema terang/gelap/ikut sistem, bahasa Indonesia/English, kuali
 
 ## Versi 3.2
 Menu utama lengkap per menu: Beranda, Preset, Playlist, Efek, Mode Sistem, Pengaturan, Akun, Download, Bantuan, dan Tentang. Di APK Android, sakelar Mode Sistem sekarang berada di dalam menu Mode Sistem. Android naik ke versionName 3.2 (versionCode 5), PC Windows dan package web ke 3.2.0.
+
+## Versi 3.3
+Tampilan baru terinspirasi aplikasi equalizer mobile: kartu EQ besar dengan fader titik + kurva, tiga kenop Bass Dalam / Detail Jernih / Ruang Virtual, kartu Volume, aksen ungu-cyan. Fitur Cek Update memeriksa rilis terbaru via GitHub API. Di APK, kenop Bass Dalam mengatur kekuatan BassBoost Mode Sistem; Detail Jernih dan Ruang Virtual tersinkron lewat slider clarity/reverb ke efek sistem. Android versionName 3.3 (versionCode 6), PC Windows dan package web 3.3.0.

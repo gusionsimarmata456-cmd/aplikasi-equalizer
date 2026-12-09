@@ -276,6 +276,7 @@ public class MainActivity extends Activity {
                         gains,
                         (float) o.optDouble("preamp", 0),
                         o.optBoolean("bass", false),
+                        (float) o.optDouble("bassPct", 65),
                         (float) o.optDouble("clarity", 0),
                         (float) o.optDouble("reverb", 0),
                         o.optBoolean("power", true));
