@@ -53,6 +53,23 @@
           --shadow:0 18px 40px rgba(30,45,70,.14);
         }
       }
+      /* tema paksa dari Pengaturan (menimpa ikut-sistem) */
+      :root[data-theme="dark"]{
+        --bg:#0a0d12; --bg-2:#0e1219; --panel:#131926; --panel-2:#18202f; --panel-3:#1d2637;
+        --line:#263145; --line-soft:#1e2839; --text:#eef2f8; --muted:#93a1b5; --faint:#5f6f86;
+        --accent:#2dd4bf; --accent-2:#f59e0b; --accent-soft:rgba(45,212,191,.14);
+        --danger:#fb7185; --track:#0a0e15; --thumb:#e8eef7; --shadow:0 18px 40px rgba(0,0,0,.45);
+      }
+      :root[data-theme="light"]{
+        --bg:#e9edf2; --bg-2:#e2e7ee; --panel:#ffffff; --panel-2:#f4f6fa; --panel-3:#eaeff6;
+        --line:#d3dbe6; --line-soft:#e0e6ef; --text:#131a26; --muted:#5b6a80; --faint:#8b99ae;
+        --accent:#0d9488; --accent-2:#d97706; --accent-soft:rgba(13,148,136,.12);
+        --danger:#e11d48; --track:#dde4ee; --thumb:#ffffff; --shadow:0 18px 40px rgba(30,45,70,.14);
+      }
+      :root[data-theme="light"] .tbtn.play, :root[data-theme="light"] .btn.primary{ color:#fff; }
+      :root[data-theme="dark"] .tbtn.play, :root[data-theme="dark"] .btn.primary{ color:#06231f; }
+      :root[data-theme="dark"] .fader .cap{ background:linear-gradient(180deg,#f4f7fb,#c7d2e2); }
+      :root[data-theme="light"] .fader .cap{ background:linear-gradient(180deg,#ffffff,#dbe3ee); }
       *{ box-sizing:border-box; }
       html{ -webkit-text-size-adjust:100%; }
       body{
@@ -295,6 +312,57 @@
       #abBtn.holding{ background:var(--accent-2); border-color:var(--accent-2); color:#231600; }
       .btn.holding{ background:var(--accent-2); border-color:var(--accent-2); color:#231600; }
 
+      /* ---------- quick nav, akun & pengaturan ---------- */
+      .quick-nav{ display:flex; gap:8px; flex-wrap:wrap; margin:0 2px 16px; }
+      .quick-nav a{
+        display:inline-flex; align-items:center; gap:7px; text-decoration:none;
+        border:1px solid var(--line); background:var(--panel); color:var(--text);
+        font-size:13px; font-weight:700; border-radius:999px; padding:9px 15px; min-height:38px;
+        box-shadow:var(--shadow);
+      }
+      .quick-nav a:hover{ border-color:var(--accent); }
+      .quick-nav a:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+      .quick-nav a .qn-dot{ width:7px; height:7px; border-radius:50%; background:var(--faint); flex:none; }
+      .quick-nav a .qn-dot.on{ background:var(--accent); }
+      .honest-note{
+        font-size:12.5px; color:var(--muted); line-height:1.55;
+        background:var(--panel-2); border:1px solid var(--line-soft); border-radius:12px; padding:11px 13px; margin-bottom:14px;
+      }
+      .honest-note b{ color:var(--text); }
+      .auth-form{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+      .auth-form label{ font-size:12px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+      .auth-form input[type="text"], .auth-form input[type="password"]{
+        font:inherit; font-size:14px; padding:10px 12px; border-radius:10px; width:100%;
+        border:1px solid var(--line); background:var(--panel-2); color:var(--text); min-height:42px;
+      }
+      .auth-form input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+      .auth-err{ font-size:12.5px; color:var(--danger); font-weight:700; min-height:16px; margin:0; }
+      .auth-hint{ font-size:12px; color:var(--faint); line-height:1.5; margin:2px 0 0; }
+      .profile-row{ display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+      .avatar{
+        width:52px; height:52px; border-radius:50%; flex:none; display:grid; place-items:center;
+        background:var(--accent); color:#06231f; font-size:21px; font-weight:800;
+      }
+      @media (prefers-color-scheme: light){ .avatar{ color:#fff; } }
+      :root[data-theme="light"] .avatar{ color:#fff; }
+      :root[data-theme="dark"] .avatar{ color:#06231f; }
+      .profile-row .pname{ font-weight:800; font-size:16px; }
+      .profile-row .psince{ color:var(--muted); font-size:12.5px; margin-top:2px; }
+      .acct-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+      .btn.armed{ background:var(--danger); border-color:var(--danger); color:#fff; }
+      .set-row{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 0; border-bottom:1px solid var(--line-soft); }
+      .set-row:last-child{ border-bottom:0; }
+      .set-row .fx-text b{ font-size:13.5px; display:block; }
+      .set-row .fx-text span{ font-size:12px; color:var(--muted); line-height:1.45; display:block; margin-top:2px; max-width:36ch; }
+      .set-row select{
+        font:inherit; font-size:13px; font-weight:700; color:var(--text); background:var(--panel-3);
+        border:1px solid var(--line); border-radius:10px; padding:8px 10px; min-height:38px; cursor:pointer; flex:none;
+      }
+      .set-row select:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+      .about-box{ font-size:12.5px; color:var(--muted); line-height:1.6; background:var(--panel-2); border:1px solid var(--line-soft); border-radius:12px; padding:12px 14px; margin-top:14px; }
+      .about-box b{ color:var(--text); }
+      .about-box a{ color:var(--accent); font-weight:700; }
+
       footer.note{ color:var(--faint); font-size:12.5px; line-height:1.6; text-align:center; margin-top:20px; }
       footer.note p{ margin:0 0 6px; }
       footer.note p:last-child{ margin-bottom:0; }
@@ -324,7 +392,7 @@
       <header class="top">
         <div class="title-block">
           <h1>Equalizer <span class="thin">10-Band</span></h1>
-          <p>Atur suara sesukamu — geser fader tiap frekuensi, pakai preset siap pakai, dan dengarkan hasilnya langsung dari file musikmu, demo bawaan, atau mikrofon.</p>
+          <p data-i18n="tagline">Atur suara sesukamu — geser fader tiap frekuensi, pakai preset siap pakai, dan dengarkan hasilnya langsung dari file musikmu, demo bawaan, atau mikrofon.</p>
         </div>
         <div class="power-box">
           <span class="lbl">EQ</span>
@@ -334,6 +402,12 @@
           </label>
         </div>
       </header>
+
+      <nav class="quick-nav" aria-label="Menu cepat">
+        <a href="#akunCard"><span class="qn-dot" id="navAcctDot"></span><span id="navAcctLabel">Akun: Tamu</span></a>
+        <a href="#pengaturanCard" data-i18n="navSettings">Pengaturan</a>
+        <a href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.0" target="_blank" rel="noopener"><span data-i18n="navDownload">Download APK &amp; PC</span></a>
+      </nav>
 
       <div class="grid">
         <!-- PLAYER -->
@@ -561,6 +635,112 @@
             </div>
           </div>
         </section>
+
+        <!-- AKUN -->
+        <section class="card" id="akunCard" aria-label="Akun pengguna">
+          <div class="card-head">
+            <div>
+              <h2><span class="dot"></span>Akun</h2>
+              <p class="sub" data-i18n="acctSub">Masuk supaya preset &amp; setelanmu tersimpan atas namamu di perangkat ini.</p>
+            </div>
+            <span class="status-pill idle" id="acctStatus">Tamu</span>
+          </div>
+
+          <div class="honest-note" data-i18n-html="acctNote"><b>Jujur ya:</b> akun ini <b>lokal di perangkat ini saja</b> — tersimpan di browser kamu, bukan di server/cloud. Jadi <b>tidak sinkron antar perangkat</b>, tidak bisa dibuka dari HP/PC lain, dan kata sandi <b>tidak bisa dipulihkan</b> kalau lupa (kata sandi disimpan ter-hash sederhana, bukan teks asli). Kalau data browser dibersihkan, akun &amp; setelannya ikut hilang.</div>
+
+          <div id="acctLoggedOut">
+            <div class="src-tabs" role="group" aria-label="Masuk atau daftar">
+              <button type="button" data-authtab="login" aria-pressed="true" data-i18n="tabLogin">Masuk</button>
+              <button type="button" data-authtab="register" aria-pressed="false" data-i18n="tabRegister">Daftar</button>
+            </div>
+            <form class="auth-form" id="authForm" autocomplete="off">
+              <div>
+                <label for="authUser" data-i18n="lblUser">Nama pengguna</label>
+                <input type="text" id="authUser" maxlength="20" placeholder="mis. rajul" autocomplete="username" />
+              </div>
+              <div>
+                <label for="authPass" data-i18n="lblPass">Kata sandi</label>
+                <input type="password" id="authPass" maxlength="64" placeholder="minimal 6 karakter" autocomplete="current-password" />
+              </div>
+              <p class="auth-err" id="authErr" role="alert"></p>
+              <button type="submit" class="btn primary" id="authSubmit">Masuk</button>
+              <p class="auth-hint" data-i18n="acctHint">Mode tamu tetap bisa dipakai tanpa akun — setelan tamu tersimpan terpisah dari setelan akun.</p>
+            </form>
+          </div>
+
+          <div id="acctLoggedIn" hidden>
+            <div class="profile-row">
+              <div class="avatar" id="profAvatar" aria-hidden="true">?</div>
+              <div>
+                <div class="pname" id="profName">—</div>
+                <div class="psince" id="profSince">—</div>
+              </div>
+            </div>
+            <p class="auth-hint" style="margin-bottom:12px" data-i18n="profNote">Preset &amp; setelan yang kamu ubah sekarang tersimpan untuk akun ini dan akan kembali setiap kamu masuk di perangkat ini.</p>
+            <div class="acct-actions">
+              <button type="button" class="btn" id="logoutBtn" data-i18n="btnLogout">Keluar</button>
+              <button type="button" class="btn danger" id="deleteAcctBtn" data-i18n="btnDelete">Hapus Akun</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PENGATURAN -->
+        <section class="card" id="pengaturanCard" aria-label="Pengaturan aplikasi">
+          <div class="card-head">
+            <div>
+              <h2><span class="dot"></span>Pengaturan</h2>
+              <p class="sub" data-i18n="setSub">Tampilan, bahasa, dan pengelolaan setelan aplikasi.</p>
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="fx-text"><b data-i18n="lblTheme">Tema</b><span data-i18n="themeDesc">Terang, gelap, atau mengikuti sistem perangkat.</span></div>
+            <select id="themeSel" aria-label="Tema tampilan">
+              <option value="system" data-i18n="themeSystem">Ikut sistem</option>
+              <option value="light" data-i18n="themeLight">Terang</option>
+              <option value="dark" data-i18n="themeDark">Gelap</option>
+            </select>
+          </div>
+
+          <div class="set-row">
+            <div class="fx-text"><b data-i18n="lblLang">Bahasa tampilan</b><span data-i18n="langDesc">Mengubah bahasa judul, menu akun &amp; pengaturan.</span></div>
+            <select id="langSel" aria-label="Bahasa tampilan">
+              <option value="id">Bahasa Indonesia</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+
+          <div class="set-row">
+            <div class="fx-text"><b data-i18n="lblVizQ">Kualitas visualizer</b><span data-i18n="vizQDesc">Rendah lebih hemat baterai &amp; lancar di HP lama.</span></div>
+            <select id="vizQSel" aria-label="Kualitas visualizer">
+              <option value="high" data-i18n="vizHigh">Tinggi</option>
+              <option value="medium" data-i18n="vizMed">Sedang</option>
+              <option value="low" data-i18n="vizLow">Rendah</option>
+            </select>
+          </div>
+
+          <div class="set-row">
+            <div class="fx-text"><b data-i18n="lblExport">Ekspor / impor setelan</b><span data-i18n="exportDesc">Simpan semua setelan &amp; preset ke file JSON, atau pulihkan dari file.</span></div>
+            <div class="fx-ctl">
+              <button type="button" class="btn" id="exportSettingsBtn" data-i18n="btnExport">Ekspor</button>
+              <button type="button" class="btn" id="importSettingsBtn" data-i18n="btnImport">Impor</button>
+              <input type="file" id="importSettingsInput" accept="application/json,.json" hidden />
+            </div>
+          </div>
+
+          <div class="set-row">
+            <div class="fx-text"><b data-i18n="lblReset">Reset setelan</b><span data-i18n="resetDesc">Kembalikan fader, efek, tema &amp; preset buatanmu ke awal (untuk akun yang sedang aktif).</span></div>
+            <div class="fx-ctl">
+              <button type="button" class="btn danger" id="resetSettingsBtn" data-i18n="btnReset">Reset</button>
+            </div>
+          </div>
+
+          <div class="about-box">
+            <b data-i18n="aboutTitle">Tentang aplikasi</b><br />
+            <span data-i18n="aboutText">Aplikasi Equalizer versi 3.1 (web) — equalizer 10-band dengan preset, efek, playlist, dan akun lokal. Versi Android (APK) &amp; PC Windows bisa diunduh dari halaman rilis GitHub:</span>
+            <a href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.0" target="_blank" rel="noopener" data-i18n="aboutLink">Download APK &amp; versi PC</a>
+          </div>
+        </section>
       </div>
 
       <footer class="note">
@@ -620,6 +800,16 @@
       var bypassHold = false;      // A/B: sedang menahan tombol suara asli
       var clipUntil = 0, clipShown = false;
       var sleepEndsAt = 0, sleepInt = null;
+      /* --- akun lokal & pengaturan --- */
+      var ACCOUNTS_KEY = "aplikasi-equalizer:accounts:v1";
+      var SESSION_KEY = "aplikasi-equalizer:session:v1";
+      var currentUser = null;      // username lowercase bila masuk, null = tamu
+      var authTab = "login";       // login | register
+      var themePref = "system";    // system | light | dark
+      var langPref = "id";         // id | en
+      var vizQuality = "high";     // high | medium | low
+      var vizFrame = 0;
+      function settingsKey(){ return currentUser ? LS_KEY + ":user:" + currentUser : LS_KEY; }
 
       /* ================= DOM ================= */
       function $(id){ return document.getElementById(id); }
@@ -1190,7 +1380,7 @@
         if (c.width !== Math.round(W * dpr)){ c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
         var g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
         g.clearRect(0, 0, W, H);
-        var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var dark = isDarkTheme();
         var gridCol = dark ? "rgba(148,170,200,.14)" : "rgba(40,60,90,.13)";
         var zeroCol = dark ? "rgba(148,170,200,.4)" : "rgba(40,60,90,.35)";
         var midY = H / 2, range = 15; // ±15 dB display
@@ -1270,6 +1460,8 @@
       var peakHold = 0;
       function drawViz(){
         requestAnimationFrame(drawViz);
+        vizFrame++;
+        if (vizQuality === "low" && vizFrame % 3 !== 0) return; // hemat daya di kualitas rendah
         var c = els.viz, dpr = window.devicePixelRatio || 1;
         var W = c.clientWidth, H = c.clientHeight;
         if (!W) return;
@@ -1298,7 +1490,7 @@
           g.stroke();
         } else {
           an.getByteFrequencyData(freqData);
-          var bins = 56;
+          var bins = vizQuality === "low" ? 26 : (vizQuality === "medium" ? 40 : 56);
           var minLog = Math.log10(20), maxLog = Math.log10(16000);
           var vals = [];
           for (var i = 0; i < bins; i++){
@@ -1615,19 +1807,20 @@
       /* ================= SIMPAN & PULIHKAN SETELAN ================= */
       function saveSettings(){
         try {
-          localStorage.setItem(LS_KEY, JSON.stringify({
+          localStorage.setItem(settingsKey(), JSON.stringify({
             gains: gains, preset: activePreset, power: powerOn,
             preamp: els.preamp.value, vol: els.masterVol.value,
             bass: els.bassToggle.checked, comp: els.compToggle.checked,
             limiter: els.limiterToggle.checked,
             reverb: els.reverb.value, balance: els.balance.value, clarity: els.clarity.value,
-            viz: vizMode, repeat: repeatMode, custom: customPresets
+            viz: vizMode, repeat: repeatMode, custom: customPresets,
+            theme: themePref, lang: langPref, vizq: vizQuality
           }));
         } catch(e){}
       }
       function restoreSettings(){
         var s = null;
-        try { var raw = localStorage.getItem(LS_KEY); if (raw) s = JSON.parse(raw); } catch(e){}
+        try { var raw = localStorage.getItem(settingsKey()); if (raw) s = JSON.parse(raw); } catch(e){}
         if (!s) return;
         if (Array.isArray(s.gains) && s.gains.length === FREQS.length)
           s.gains.forEach(function(v, i){ if (typeof v === "number" && isFinite(v)) gains[i] = Math.max(MIN_DB, Math.min(MAX_DB, v)); });
@@ -1665,10 +1858,311 @@
           els.loop.setAttribute("aria-pressed", repeatMode === "off" ? "false" : "true");
           els.loop.setAttribute("aria-label", "Ulangi: " + repeatLabel());
         }
+        if (s.theme === "system" || s.theme === "light" || s.theme === "dark"){ themePref = s.theme; $("themeSel").value = themePref; }
+        if (s.lang === "id" || s.lang === "en"){ langPref = s.lang; $("langSel").value = langPref; }
+        if (s.vizq === "high" || s.vizq === "medium" || s.vizq === "low"){ vizQuality = s.vizq; $("vizQSel").value = vizQuality; }
+        applyTheme(); applyLang();
         document.querySelectorAll("input[type=range].h").forEach(paintRange);
       }
 
+      /* ================= TEMA, BAHASA, KUALITAS VISUALIZER ================= */
+      function isDarkTheme(){
+        var t = document.documentElement.getAttribute("data-theme");
+        if (t === "dark") return true;
+        if (t === "light") return false;
+        return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      }
+      function applyTheme(){
+        if (themePref === "system") document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.setAttribute("data-theme", themePref);
+        drawCurve();
+      }
+      var LANG = {
+        id: {
+          tagline: "Atur suara sesukamu — geser fader tiap frekuensi, pakai preset siap pakai, dan dengarkan hasilnya langsung dari file musikmu, demo bawaan, atau mikrofon.",
+          navSettings: "Pengaturan", navDownload: "Download APK & PC",
+          acctSub: "Masuk supaya preset & setelanmu tersimpan atas namamu di perangkat ini.",
+          acctNote: "<b>Jujur ya:</b> akun ini <b>lokal di perangkat ini saja</b> — tersimpan di browser kamu, bukan di server/cloud. Jadi <b>tidak sinkron antar perangkat</b>, tidak bisa dibuka dari HP/PC lain, dan kata sandi <b>tidak bisa dipulihkan</b> kalau lupa (kata sandi disimpan ter-hash sederhana, bukan teks asli). Kalau data browser dibersihkan, akun & setelannya ikut hilang.",
+          tabLogin: "Masuk", tabRegister: "Daftar", lblUser: "Nama pengguna", lblPass: "Kata sandi",
+          acctHint: "Mode tamu tetap bisa dipakai tanpa akun — setelan tamu tersimpan terpisah dari setelan akun.",
+          profNote: "Preset & setelan yang kamu ubah sekarang tersimpan untuk akun ini dan akan kembali setiap kamu masuk di perangkat ini.",
+          btnLogout: "Keluar", btnDelete: "Hapus Akun",
+          setSub: "Tampilan, bahasa, dan pengelolaan setelan aplikasi.",
+          lblTheme: "Tema", themeDesc: "Terang, gelap, atau mengikuti sistem perangkat.",
+          themeSystem: "Ikut sistem", themeLight: "Terang", themeDark: "Gelap",
+          lblLang: "Bahasa tampilan", langDesc: "Mengubah bahasa judul, menu akun & pengaturan.",
+          lblVizQ: "Kualitas visualizer", vizQDesc: "Rendah lebih hemat baterai & lancar di HP lama.",
+          vizHigh: "Tinggi", vizMed: "Sedang", vizLow: "Rendah",
+          lblExport: "Ekspor / impor setelan", exportDesc: "Simpan semua setelan & preset ke file JSON, atau pulihkan dari file.",
+          btnExport: "Ekspor", btnImport: "Impor",
+          lblReset: "Reset setelan", resetDesc: "Kembalikan fader, efek, tema & preset buatanmu ke awal (untuk akun yang sedang aktif).",
+          btnReset: "Reset",
+          aboutTitle: "Tentang aplikasi",
+          aboutText: "Aplikasi Equalizer versi 3.1 (web) — equalizer 10-band dengan preset, efek, playlist, dan akun lokal. Versi Android (APK) & PC Windows bisa diunduh dari halaman rilis GitHub:",
+          aboutLink: "Download APK & versi PC"
+        },
+        en: {
+          tagline: "Shape your sound your way — slide each frequency fader, use ready-made presets, and hear the result instantly from your music files, the built-in demo, or the microphone.",
+          navSettings: "Settings", navDownload: "Download APK & PC",
+          acctSub: "Sign in so your presets & settings are saved under your name on this device.",
+          acctNote: "<b>Honest note:</b> this account is <b>local to this device only</b> — stored in your browser, not on a server/cloud. So it <b>does not sync between devices</b>, cannot be opened from another phone/PC, and the password <b>cannot be recovered</b> if forgotten (passwords are stored as a simple hash, never plain text). Clearing browser data deletes the account & its settings too.",
+          tabLogin: "Sign In", tabRegister: "Register", lblUser: "Username", lblPass: "Password",
+          acctHint: "Guest mode still works without an account — guest settings are stored separately from account settings.",
+          profNote: "Presets & settings you change now are saved for this account and come back whenever you sign in on this device.",
+          btnLogout: "Sign Out", btnDelete: "Delete Account",
+          setSub: "Appearance, language, and settings management.",
+          lblTheme: "Theme", themeDesc: "Light, dark, or follow the device system.",
+          themeSystem: "Follow system", themeLight: "Light", themeDark: "Dark",
+          lblLang: "Display language", langDesc: "Changes the language of headings, account & settings menus.",
+          lblVizQ: "Visualizer quality", vizQDesc: "Low saves battery & runs smoother on older phones.",
+          vizHigh: "High", vizMed: "Medium", vizLow: "Low",
+          lblExport: "Export / import settings", exportDesc: "Save all settings & presets to a JSON file, or restore from one.",
+          btnExport: "Export", btnImport: "Import",
+          lblReset: "Reset settings", resetDesc: "Restore faders, effects, theme & your custom presets to defaults (for the currently active account).",
+          btnReset: "Reset",
+          aboutTitle: "About this app",
+          aboutText: "Equalizer App version 3.1 (web) — a 10-band equalizer with presets, effects, playlist, and a local account. The Android (APK) & Windows PC versions can be downloaded from the GitHub release page:",
+          aboutLink: "Download APK & PC version"
+        }
+      };
+      function applyLang(){
+        var d = LANG[langPref] || LANG.id;
+        document.querySelectorAll("[data-i18n]").forEach(function(el){
+          var k = el.getAttribute("data-i18n");
+          if (d[k]) el.textContent = d[k];
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach(function(el){
+          var k = el.getAttribute("data-i18n-html");
+          if (d[k]) el.innerHTML = d[k];
+        });
+        document.documentElement.lang = langPref === "en" ? "en" : "id";
+        updateAuthSubmit();
+      }
+      function updateAuthSubmit(){
+        var en = langPref === "en";
+        $("authSubmit").textContent = authTab === "register" ? (en ? "Register & Sign In" : "Daftar & Masuk") : (en ? "Sign In" : "Masuk");
+      }
+
+      /* ================= AKUN LOKAL ================= */
+      function simpleHash(str, salt){
+        var s = salt + "::" + str, h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (var r = 0; r < 3; r++){
+          for (var i = 0; i < s.length; i++){
+            var ch = s.charCodeAt(i);
+            h1 = Math.imul(h1 ^ ch, 2654435761);
+            h2 = Math.imul(h2 ^ ch, 1597334677);
+          }
+          s = (h1 >>> 0).toString(16) + ":" + (h2 >>> 0).toString(16) + ":" + salt;
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return ("0000000" + (h2 >>> 0).toString(16)).slice(-8) + ("0000000" + (h1 >>> 0).toString(16)).slice(-8);
+      }
+      function makeSalt(){
+        var a = new Uint8Array(8);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+        else for (var i = 0; i < 8; i++) a[i] = Math.floor(Math.random() * 256);
+        return Array.prototype.map.call(a, function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
+      }
+      function loadAccounts(){
+        try { var a = JSON.parse(localStorage.getItem(ACCOUNTS_KEY)); return (a && typeof a === "object") ? a : {}; }
+        catch(e){ return {}; }
+      }
+      function saveAccounts(a){ try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(a)); } catch(e){} }
+      function loadSession(){
+        try {
+          var s = JSON.parse(localStorage.getItem(SESSION_KEY));
+          if (s && typeof s.user === "string" && loadAccounts()[s.user]) currentUser = s.user;
+        } catch(e){}
+      }
+      function saveSession(){
+        try {
+          if (currentUser) localStorage.setItem(SESSION_KEY, JSON.stringify({ user: currentUser }));
+          else localStorage.removeItem(SESSION_KEY);
+        } catch(e){}
+      }
+      function refreshAfterRestore(){
+        paintAllFaders();
+        renderCustom();
+        document.querySelectorAll("#presetGrid button").forEach(function(b){
+          b.setAttribute("aria-pressed", activePreset !== "Kustom" && b.textContent.indexOf(activePreset) === 0 ? "true" : "false");
+        });
+        if (nodes){ applyPower(); applyFx(); }
+        drawCurve();
+      }
+      function switchUser(name){
+        saveSettings();               // simpan setelan pemilik sebelumnya
+        currentUser = name;
+        saveSession();
+        restoreSettings();            // muat setelan pemilik baru (kalau belum ada, pakai yang tersimpan apa adanya)
+        refreshAfterRestore();
+        renderAccount();
+      }
+      function renderAccount(){
+        var accounts = loadAccounts();
+        var acct = currentUser ? accounts[currentUser] : null;
+        var loggedIn = !!acct;
+        $("acctLoggedOut").hidden = loggedIn;
+        $("acctLoggedIn").hidden = !loggedIn;
+        $("navAcctDot").classList.toggle("on", loggedIn);
+        if (loggedIn){
+          $("acctStatus").textContent = acct.name;
+          $("acctStatus").classList.remove("idle");
+          $("navAcctLabel").textContent = "Akun: " + acct.name;
+          $("profName").textContent = acct.name;
+          $("profAvatar").textContent = acct.name.charAt(0).toUpperCase();
+          var tgl = acct.created ? new Date(acct.created) : null;
+          $("profSince").textContent = (langPref === "en" ? "Member since " : "Anggota sejak ") +
+            (tgl ? tgl.toLocaleDateString(langPref === "en" ? "en-GB" : "id-ID", { day: "numeric", month: "long", year: "numeric" }) : "—") +
+            (langPref === "en" ? " · on this device" : " · di perangkat ini");
+        } else {
+          $("acctStatus").textContent = langPref === "en" ? "Guest" : "Tamu";
+          $("acctStatus").classList.add("idle");
+          $("navAcctLabel").textContent = langPref === "en" ? "Account: Guest" : "Akun: Tamu";
+        }
+      }
+      function setAuthTab(tab){
+        authTab = tab;
+        document.querySelectorAll("[data-authtab]").forEach(function(b){
+          b.setAttribute("aria-pressed", b.getAttribute("data-authtab") === tab ? "true" : "false");
+        });
+        $("authErr").textContent = "";
+        updateAuthSubmit();
+      }
+      document.querySelectorAll("[data-authtab]").forEach(function(b){
+        b.addEventListener("click", function(){ setAuthTab(b.getAttribute("data-authtab")); });
+      });
+      $("authForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        var en = langPref === "en";
+        var user = $("authUser").value.trim().toLowerCase();
+        var pass = $("authPass").value;
+        var err = $("authErr");
+        if (!/^[a-z0-9_]{3,20}$/.test(user)){
+          err.textContent = en ? "Username must be 3–20 characters: letters, numbers, underscore." : "Nama pengguna 3–20 karakter: huruf, angka, garis bawah saja ya.";
+          return;
+        }
+        if (pass.length < 6){
+          err.textContent = en ? "Password must be at least 6 characters." : "Kata sandi minimal 6 karakter ya.";
+          return;
+        }
+        var accounts = loadAccounts();
+        if (authTab === "register"){
+          if (accounts[user]){ err.textContent = en ? "That username is already taken on this device. Try signing in." : "Nama pengguna itu sudah dipakai di perangkat ini. Coba masuk saja."; return; }
+          var salt = makeSalt();
+          accounts[user] = { name: $("authUser").value.trim(), salt: salt, hash: simpleHash(pass, salt), created: Date.now() };
+          saveAccounts(accounts);
+          $("authPass").value = "";
+          switchUser(user);
+          toast((en ? "Account created — welcome, " : "Akun berhasil dibuat — selamat datang, ") + accounts[user].name);
+        } else {
+          var acct = accounts[user];
+          if (!acct || acct.hash !== simpleHash(pass, acct.salt)){
+            err.textContent = en ? "Username or password is wrong." : "Nama pengguna atau kata sandi salah.";
+            return;
+          }
+          $("authPass").value = "";
+          switchUser(user);
+          toast((en ? "Signed in as " : "Masuk sebagai ") + acct.name);
+        }
+      });
+      $("logoutBtn").addEventListener("click", function(){
+        switchUser(null);
+        toast(langPref === "en" ? "Signed out — back to guest mode" : "Kamu sudah keluar — kembali ke mode tamu");
+      });
+      var deleteBtn = $("deleteAcctBtn");
+      deleteBtn.addEventListener("click", function(){
+        if (!currentUser) return;
+        var en = langPref === "en";
+        if (!deleteBtn.dataset.armed){
+          deleteBtn.dataset.armed = "1";
+          deleteBtn.classList.add("armed");
+          deleteBtn.textContent = en ? "Sure? Click again to delete" : "Yakin? Klik lagi untuk hapus";
+          setTimeout(function(){ deleteBtn.dataset.armed = ""; deleteBtn.classList.remove("armed"); deleteBtn.textContent = en ? "Delete Account" : "Hapus Akun"; }, 4000);
+          return;
+        }
+        var accounts = loadAccounts();
+        var key = settingsKey();
+        delete accounts[currentUser];
+        saveAccounts(accounts);
+        try { localStorage.removeItem(key); } catch(e){}
+        deleteBtn.dataset.armed = ""; deleteBtn.classList.remove("armed");
+        deleteBtn.textContent = en ? "Delete Account" : "Hapus Akun";
+        switchUser(null);
+        toast(en ? "Account deleted from this device" : "Akun sudah dihapus dari perangkat ini");
+      });
+
+      /* ================= PENGATURAN: EKSPOR / IMPOR / RESET ================= */
+      $("themeSel").addEventListener("change", function(){ themePref = $("themeSel").value; applyTheme(); saveSettings(); });
+      $("langSel").addEventListener("change", function(){ langPref = $("langSel").value; applyLang(); renderAccount(); saveSettings(); });
+      $("vizQSel").addEventListener("change", function(){
+        vizQuality = $("vizQSel").value; saveSettings();
+        toast((langPref === "en" ? "Visualizer quality: " : "Kualitas visualizer: ") + $("vizQSel").options[$("vizQSel").selectedIndex].text);
+      });
+      $("exportSettingsBtn").addEventListener("click", function(){
+        saveSettings();
+        var raw = null;
+        try { raw = localStorage.getItem(settingsKey()); } catch(e){}
+        var data = { app: "Aplikasi Equalizer", kind: "settings", version: 1, account: currentUser || "tamu", exported: new Date().toISOString(), settings: raw ? JSON.parse(raw) : null };
+        var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "setelan-equalizer.json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+        toast(langPref === "en" ? "Settings exported as JSON" : "Setelan diekspor sebagai file JSON");
+      });
+      $("importSettingsBtn").addEventListener("click", function(){ $("importSettingsInput").click(); });
+      $("importSettingsInput").addEventListener("change", function(){
+        var f = $("importSettingsInput").files[0]; $("importSettingsInput").value = "";
+        if (!f) return;
+        f.text().then(function(txt){
+          var data = JSON.parse(txt);
+          var s = data && data.settings ? data.settings : data;
+          if (!s || !Array.isArray(s.gains)) throw new Error("invalid");
+          try { localStorage.setItem(settingsKey(), JSON.stringify(s)); } catch(e){}
+          restoreSettings();
+          refreshAfterRestore();
+          toast(langPref === "en" ? "Settings imported" : "Setelan berhasil diimpor");
+        }).catch(function(){ toast(langPref === "en" ? "That file is not valid settings JSON" : "File itu bukan JSON setelan yang valid"); });
+      });
+      var resetSetBtn = $("resetSettingsBtn");
+      resetSetBtn.addEventListener("click", function(){
+        var en = langPref === "en";
+        if (!resetSetBtn.dataset.armed){
+          resetSetBtn.dataset.armed = "1";
+          resetSetBtn.classList.add("armed");
+          resetSetBtn.textContent = en ? "Sure? Click again" : "Yakin? Klik lagi";
+          setTimeout(function(){ resetSetBtn.dataset.armed = ""; resetSetBtn.classList.remove("armed"); resetSetBtn.textContent = en ? "Reset" : "Reset"; }, 4000);
+          return;
+        }
+        resetSetBtn.dataset.armed = ""; resetSetBtn.classList.remove("armed");
+        resetSetBtn.textContent = en ? "Reset" : "Reset";
+        try { localStorage.removeItem(settingsKey()); } catch(e){}
+        for (var i = 0; i < FREQS.length; i++) gains[i] = 0;
+        activePreset = "Flat"; customPresets = [];
+        powerOn = true; els.power.checked = true;
+        els.powerState.textContent = "AKTIF"; els.powerState.classList.remove("off");
+        els.preamp.value = 0; els.preampVal.textContent = "0.0 dB";
+        els.masterVol.value = 80; els.masterVolVal.textContent = "80%";
+        els.bassToggle.checked = false; els.compToggle.checked = false; els.limiterToggle.checked = true;
+        els.reverb.value = 0; els.reverbVal.textContent = "0%";
+        els.balance.value = 0; els.balanceVal.textContent = "Tengah";
+        els.clarity.value = 0; els.clarityVal.textContent = "0.0 dB";
+        themePref = "system"; $("themeSel").value = "system"; applyTheme();
+        langPref = "id"; $("langSel").value = "id"; applyLang();
+        vizQuality = "high"; $("vizQSel").value = "high";
+        vizMode = "bars";
+        document.querySelectorAll("[data-viz]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-viz") === "bars" ? "true" : "false"); });
+        document.querySelectorAll("input[type=range].h").forEach(paintRange);
+        refreshAfterRestore();
+        renderAccount();
+        saveSettings();
+        toast(en ? "All settings reset" : "Semua setelan sudah direset");
+      });
+
       /* ================= INIT ================= */
+      loadSession();
       restoreSettings();
       buildFaders();
       buildPresets();
@@ -1676,6 +2170,7 @@
         b.setAttribute("aria-pressed", activePreset !== "Kustom" && b.textContent.indexOf(activePreset) === 0 ? "true" : "false");
       });
       renderCustom();
+      renderAccount();
       renderPlaylist();
       paintAllFaders();
       drawCurve();

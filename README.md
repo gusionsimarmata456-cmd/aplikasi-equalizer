@@ -13,3 +13,6 @@ Versi Android 2.0 punya Mode Sistem: foreground service menjaga equalizer tetap 
 
 ## Versi 3.0
 Penyempurnaan: setelan otomatis tersimpan, tombol A/B bypass, limiter anti-pecah, ekspor/impor preset JSON, playlist, shortcut keyboard, dan timer tidur. Android naik ke versionName 3.0 (versionCode 3), PC Windows ke 3.0.0.
+
+## Versi 3.1
+Panel Pengaturan (tema terang/gelap/ikut sistem, bahasa Indonesia/English, kualitas visualizer, ekspor/impor/reset setelan) dan Akun lokal (daftar/masuk/keluar, preset & setelan terpisah per akun, tersimpan hanya di perangkat — bukan cloud, tidak sinkron antar perangkat, kata sandi tidak bisa dipulihkan), plus menu Download APK & PC. Android naik ke versionName 3.1 (versionCode 4), PC Windows ke 3.1.0.

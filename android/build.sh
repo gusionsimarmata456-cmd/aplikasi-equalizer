@@ -25,8 +25,8 @@ echo "== aapt2 link =="
   --java "$BUILD/gen" \
   --min-sdk-version 26 \
   --target-sdk-version 34 \
-  --version-code 3 \
-  --version-name 3.0 \
+  --version-code 4 \
+  --version-name 3.1 \
   "$BUILD/res.zip"
 
 echo "== javac =="
