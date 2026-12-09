@@ -1,7 +1,7 @@
 {
   "name": "@gusionsimarmata456-cmd/aplikasi-equalizer",
-  "version": "3.1.0",
-  "description": "Aplikasi Equalizer 10-band (web, Android APK, dan PC Windows) dengan Pengaturan dan Akun lokal",
+  "version": "3.2.0",
+  "description": "Aplikasi Equalizer 10-band (web, Android APK, dan PC Windows) dengan menu lengkap per menu, Pengaturan dan Akun lokal",
   "main": "web/index.html",
   "files": [
     "web",

@@ -363,6 +363,46 @@
       .about-box b{ color:var(--text); }
       .about-box a{ color:var(--accent); font-weight:700; }
 
+      /* ---------- menu utama ---------- */
+      .menu-bar{
+        position:sticky; top:10px; z-index:40; margin:0 0 16px;
+        background:var(--panel); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow);
+        padding:8px;
+      }
+      .menu-toggle{
+        display:flex; align-items:center; gap:10px; width:100%;
+        border:1px solid var(--line); background:var(--panel-3); color:var(--text);
+        font:inherit; font-size:14px; font-weight:800; border-radius:10px; padding:10px 14px; cursor:pointer; min-height:44px;
+      }
+      .menu-toggle svg{ width:20px; height:20px; fill:currentColor; flex:none; }
+      .menu-toggle .cur{ color:var(--accent); margin-left:auto; font-size:13px; }
+      .main-menu{ display:none; flex-direction:column; gap:4px; margin-top:8px; }
+      .main-menu.open{ display:flex; }
+      .main-menu button{
+        display:flex; align-items:center; gap:9px; text-align:left;
+        border:1px solid transparent; background:transparent; color:var(--muted);
+        font:inherit; font-size:13.5px; font-weight:700; border-radius:10px; padding:10px 12px; cursor:pointer; min-height:42px;
+      }
+      .main-menu button:hover{ background:var(--panel-2); color:var(--text); }
+      .main-menu button.active{ background:var(--accent-soft); color:var(--accent); border-color:var(--accent); }
+      .main-menu button:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+      .main-menu .m-dot{ width:7px; height:7px; border-radius:50%; background:var(--faint); flex:none; }
+      .main-menu .m-dot.on{ background:var(--accent); }
+      @media (min-width:820px){
+        .menu-toggle{ display:none; }
+        .main-menu{ display:flex; flex-direction:row; flex-wrap:wrap; margin-top:0; }
+        .main-menu button{ text-align:center; }
+      }
+      .view-off{ display:none !important; }
+
+      /* ---------- bantuan / download / tentang ---------- */
+      .help-h{ font-size:13.5px; font-weight:800; margin:16px 0 6px; }
+      .help-h:first-child{ margin-top:0; }
+      .help-list{ margin:0; padding-left:18px; color:var(--muted); font-size:13.5px; line-height:1.65; }
+      .help-list b{ color:var(--text); }
+      .dl-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+      a.btn{ text-decoration:none; display:inline-flex; align-items:center; }
+
       footer.note{ color:var(--faint); font-size:12.5px; line-height:1.6; text-align:center; margin-top:20px; }
       footer.note p{ margin:0 0 6px; }
       footer.note p:last-child{ margin-bottom:0; }
@@ -403,15 +443,29 @@
         </div>
       </header>
 
-      <nav class="quick-nav" aria-label="Menu cepat">
-        <a href="#akunCard"><span class="qn-dot" id="navAcctDot"></span><span id="navAcctLabel">Akun: Tamu</span></a>
-        <a href="#pengaturanCard" data-i18n="navSettings">Pengaturan</a>
-        <a href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.0" target="_blank" rel="noopener"><span data-i18n="navDownload">Download APK &amp; PC</span></a>
-      </nav>
+      <div class="menu-bar">
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2.4H3zM3 10.8h18v2.4H3zM3 15.6h18V18H3z"/></svg>
+          Menu
+          <span class="cur" id="menuCurrent">Beranda</span>
+        </button>
+        <nav class="main-menu" id="mainMenu" aria-label="Menu utama">
+          <button type="button" data-view="beranda" class="active">Beranda / Equalizer</button>
+          <button type="button" data-view="preset">Preset</button>
+          <button type="button" data-view="playlist">Playlist</button>
+          <button type="button" data-view="efek">Efek</button>
+          <button type="button" data-view="sistem">Mode Sistem</button>
+          <button type="button" data-view="pengaturan" data-i18n="navSettings">Pengaturan</button>
+          <button type="button" data-view="akun"><span class="m-dot" id="navAcctDot"></span><span id="navAcctLabel">Akun: Tamu</span></button>
+          <button type="button" data-view="download">Download APK &amp; PC</button>
+          <button type="button" data-view="bantuan">Bantuan</button>
+          <button type="button" data-view="tentang">Tentang</button>
+        </nav>
+      </div>
 
       <div class="grid">
         <!-- PLAYER -->
-        <section class="card" aria-label="Pemutar audio">
+        <section class="card" data-view-panel="beranda" aria-label="Pemutar audio">
           <div class="card-head">
             <div>
               <h2><span class="dot"></span>Sumber Suara</h2>
@@ -470,11 +524,6 @@
             <input type="file" id="fileInput" accept="audio/*" multiple hidden />
           </div>
 
-          <div class="playlist" id="playlistWrap" hidden>
-            <div class="playlist-head"><span>Daftar Putar</span><span class="mono" id="playlistCount"></span></div>
-            <ol class="playlist-list" id="playlistList"></ol>
-          </div>
-
           <div class="mic-row" id="micRow">
             <div class="mic-note">
               <b>Mode mikrofon:</b> suara dari mic akan diproses EQ secara langsung. Gunakan headphone agar tidak terjadi feedback (suara berdengung). Tekan tombol putar untuk mulai mendengarkan.
@@ -503,7 +552,7 @@
         </section>
 
         <!-- VISUALIZER -->
-        <section class="card" aria-label="Visualisasi spektrum">
+        <section class="card" data-view-panel="beranda" aria-label="Visualisasi spektrum">
           <div class="card-head">
             <div>
               <h2><span class="dot"></span>Spektrum Suara</h2>
@@ -527,7 +576,7 @@
         </section>
 
         <!-- EQ -->
-        <section class="card span2" aria-label="Equalizer 10 band">
+        <section class="card span2" data-view-panel="beranda" aria-label="Equalizer 10 band">
           <div class="card-head">
             <div>
               <h2><span class="dot"></span>Equalizer Grafik</h2>
@@ -559,7 +608,7 @@
         </section>
 
         <!-- PRESETS -->
-        <section class="card" aria-label="Preset equalizer">
+        <section class="card span2 view-off" data-view-panel="preset" aria-label="Preset equalizer">
           <div class="card-head">
             <div>
               <h2><span class="dot"></span>Preset Siap Pakai</h2>
@@ -580,8 +629,25 @@
           <p class="empty-note" id="customEmpty">Preset buatanmu tersimpan otomatis di perangkat ini dan akan muncul lagi saat halaman ini dibuka kembali. Semua setelan (fader, efek, volume) juga tersimpan otomatis.</p>
         </section>
 
+        <!-- PLAYLIST -->
+        <section class="card span2 view-off" data-view-panel="playlist" aria-label="Daftar putar">
+          <div class="card-head">
+            <div>
+              <h2><span class="dot"></span>Playlist</h2>
+              <p class="sub">Antrean lagu dari file audio pilihanmu. Klik judul lagu untuk langsung memutarnya — kontrol putar lengkapnya ada di menu Beranda.</p>
+            </div>
+            <button type="button" class="btn primary" id="playlistAddBtn">Pilih File Audio</button>
+          </div>
+          <p class="empty-note" id="playlistEmpty" style="margin-top:0">Belum ada lagu di playlist. Tekan tombol <b>Pilih File Audio</b> — bisa pilih beberapa file sekaligus dan semuanya masuk antrean putar di sini. File tidak diunggah ke mana pun, cuma dibaca di perangkatmu.</p>
+          <div class="playlist" id="playlistWrap" hidden style="margin-top:0">
+            <div class="playlist-head"><span>Daftar Putar</span><span class="mono" id="playlistCount"></span></div>
+            <ol class="playlist-list" id="playlistList"></ol>
+          </div>
+          <p class="empty-note">Shortcut playlist: <b>N</b> lagu berikutnya · <b>P</b> lagu sebelumnya. Tombol acak &amp; ulangi ada di pemutar, menu Beranda / Equalizer.</p>
+        </section>
+
         <!-- FX -->
-        <section class="card" aria-label="Efek dan penyetelan tambahan">
+        <section class="card span2 view-off" data-view-panel="efek" aria-label="Efek dan penyetelan tambahan">
           <div class="card-head">
             <div>
               <h2><span class="dot"></span>Efek &amp; Penyetelan</h2>
@@ -637,7 +703,7 @@
         </section>
 
         <!-- AKUN -->
-        <section class="card" id="akunCard" aria-label="Akun pengguna">
+        <section class="card span2 view-off" id="akunCard" data-view-panel="akun" aria-label="Akun pengguna">
           <div class="card-head">
             <div>
               <h2><span class="dot"></span>Akun</h2>
@@ -685,7 +751,7 @@
         </section>
 
         <!-- PENGATURAN -->
-        <section class="card" id="pengaturanCard" aria-label="Pengaturan aplikasi">
+        <section class="card span2 view-off" id="pengaturanCard" data-view-panel="pengaturan" aria-label="Pengaturan aplikasi">
           <div class="card-head">
             <div>
               <h2><span class="dot"></span>Pengaturan</h2>
@@ -735,11 +801,106 @@
             </div>
           </div>
 
-          <div class="about-box">
-            <b data-i18n="aboutTitle">Tentang aplikasi</b><br />
-            <span data-i18n="aboutText">Aplikasi Equalizer versi 3.1 (web) — equalizer 10-band dengan preset, efek, playlist, dan akun lokal. Versi Android (APK) &amp; PC Windows bisa diunduh dari halaman rilis GitHub:</span>
-            <a href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.0" target="_blank" rel="noopener" data-i18n="aboutLink">Download APK &amp; versi PC</a>
+        </section>
+
+        <!-- MODE SISTEM -->
+        <section class="card span2 view-off" data-view-panel="sistem" aria-label="Mode sistem">
+          <div class="card-head">
+            <div>
+              <h2><span class="dot"></span>Mode Sistem</h2>
+              <p class="sub">EQ yang berlaku ke semua aplikasi di HP, bukan cuma suara di halaman ini.</p>
+            </div>
           </div>
+          <div class="honest-note"><b>Jujur ya:</b> versi web ini cuma bisa memproses suara yang diputar <b>di dalam halaman ini</b> (demo, file kamu, mikrofon) — browser tidak mengizinkan web mengubah suara aplikasi lain. Mode Sistem tersedia di <b>APK Android</b>: di sana equalizer memakai EQ bawaan Android, jadi efeknya terasa di aplikasi musik/video lain dan tetap jalan di latar belakang lewat notifikasi tetap.</div>
+          <p class="help-h">Cara mengaktifkan Mode Sistem di APK Android</p>
+          <ol class="help-list">
+            <li>Download &amp; instal APK-nya dari menu <b>Download APK &amp; PC</b>.</li>
+            <li>Buka aplikasinya, lalu masuk ke menu <b>Mode Sistem</b>.</li>
+            <li>Aktifkan sakelar Mode Sistem — EQ bawaan Android langsung dipakai untuk audio sistem.</li>
+            <li>Atur fader seperti biasa; notifikasi tetap bikin EQ terus jalan walau aplikasinya ditutup.</li>
+          </ol>
+          <p class="empty-note">Catatan: cakupan Mode Sistem tergantung merek/model HP — sebagian pemutaran terlindungi (misalnya panggilan telepon) mungkin tidak ikut terpengaruh.</p>
+        </section>
+
+        <!-- DOWNLOAD -->
+        <section class="card span2 view-off" data-view-panel="download" aria-label="Download aplikasi">
+          <div class="card-head">
+            <div>
+              <h2><span class="dot"></span>Download APK &amp; PC</h2>
+              <p class="sub">Bedain ya: <b>APK</b> itu aplikasi Android buat diinstal di HP, <b>versi PC</b> itu program Windows — halaman web ini sendiri bukan APK.</p>
+            </div>
+          </div>
+          <p class="help-h">Android (APK)</p>
+          <p class="empty-note" style="margin-top:0">Tap tombol di bawah, file APK langsung terunduh tanpa perlu login. Buka file-nya untuk menginstal — kalau diminta, izinkan instal dari sumber tidak dikenal, dan abaikan peringatan Play Protect bila muncul. Untuk Android 8.0 ke atas.</p>
+          <div class="dl-actions">
+            <a class="btn primary" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/download/v3.1/Aplikasi-Equalizer.apk">Download APK Android</a>
+          </div>
+          <p class="help-h">PC Windows</p>
+          <p class="empty-note" style="margin-top:0">Versi PC berupa file ZIP berisi <b>Equalizer.exe</b> — ekstrak dulu, lalu klik dua kali, tanpa perlu instal. Kalau Windows menampilkan peringatan SmartScreen, pilih <b>More info → Run anyway</b>. File PC ada di bagian <b>Assets</b> pada halaman rilis GitHub.</p>
+          <div class="dl-actions">
+            <a class="btn" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.1" target="_blank" rel="noopener">Buka Halaman Rilis (APK &amp; PC)</a>
+            <a class="btn" href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer" target="_blank" rel="noopener">Repo GitHub (Kode Sumber Web)</a>
+          </div>
+        </section>
+
+        <!-- BANTUAN -->
+        <section class="card span2 view-off" data-view-panel="bantuan" aria-label="Bantuan">
+          <div class="card-head">
+            <div>
+              <h2><span class="dot"></span>Bantuan</h2>
+              <p class="sub">Panduan singkat memakai semua fitur, plus jawaban masalah yang paling sering muncul.</p>
+            </div>
+          </div>
+          <p class="help-h">Memutar suara</p>
+          <ul class="help-list">
+            <li><b>Demo</b> — loop bawaan 8 detik, tinggal tekan tombol putar di menu Beranda.</li>
+            <li><b>File Saya</b> — pilih file audio dari perangkatmu; bisa banyak sekaligus, otomatis jadi playlist.</li>
+            <li><b>Mikrofon</b> — suara mic diproses EQ secara langsung; pakai headphone biar tidak feedback (berdengung).</li>
+          </ul>
+          <p class="help-h">Tips menyetel EQ</p>
+          <ul class="help-list">
+            <li>Mulai dari <b>preset</b> yang paling dekat dengan seleramu, lalu sesuaikan 1–2 band saja.</li>
+            <li>Perubahan kecil (±2–3 dB) biasanya terdengar paling natural.</li>
+            <li>Suara pecah? Turunkan <b>Preamp</b> dan pastikan <b>Limiter Anti-Pecah</b> di menu Efek aktif.</li>
+            <li>Tahan tombol <b>Suara Asli (A/B)</b> di menu Beranda untuk membandingkan hasil EQ dengan suara mentahnya.</li>
+          </ul>
+          <p class="help-h">Shortcut keyboard</p>
+          <ul class="help-list">
+            <li><b>Spasi</b> putar/jeda · <b>←/→</b> mundur/maju 5 detik · <b>↑/↓</b> volume.</li>
+            <li><b>1–9, 0</b> pilih preset · <b>N / P</b> lagu berikutnya/sebelumnya · tahan <b>B</b> dengar suara asli (A/B).</li>
+          </ul>
+          <p class="help-h">Masalah umum</p>
+          <ul class="help-list">
+            <li><b>Mikrofon tidak jalan</b> — izinkan akses mic di pengaturan browser, lalu coba lagi.</li>
+            <li><b>File tidak bisa diputar</b> — pastikan formatnya audio umum (MP3, WAV, OGG, M4A).</li>
+            <li><b>Setelan hilang</b> — setelan tersimpan otomatis di browser ini; membersihkan data browser akan menghapusnya. Cadangkan lewat Ekspor di menu Pengaturan.</li>
+            <li><b>Lupa kata sandi akun</b> — akun di sini lokal di perangkat ini dan kata sandinya tidak bisa dipulihkan; detailnya ada di menu Akun.</li>
+          </ul>
+        </section>
+
+        <!-- TENTANG -->
+        <section class="card span2 view-off" data-view-panel="tentang" aria-label="Tentang aplikasi">
+          <div class="card-head">
+            <div>
+              <h2><span class="dot"></span>Tentang</h2>
+              <p class="sub">Info aplikasi &amp; versi yang sedang kamu pakai.</p>
+            </div>
+            <span class="status-pill">Versi 3.2</span>
+          </div>
+          <div class="about-box" style="margin-top:0">
+            <b data-i18n="aboutTitle">Tentang aplikasi</b><br />
+            <span data-i18n="aboutText">Aplikasi Equalizer versi 3.2 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) &amp; PC Windows bisa diunduh dari halaman rilis GitHub:</span>
+            <a href="https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer/releases/tag/v3.1" target="_blank" rel="noopener" data-i18n="aboutLink">Download APK &amp; versi PC</a>
+          </div>
+          <p class="help-h">Fitur utama</p>
+          <ul class="help-list">
+            <li>Equalizer grafik 10-band (31 Hz – 16 kHz) plus preamp, dengan kurva respons real-time.</li>
+            <li>12 preset siap pakai + preset buatan sendiri, lengkap dengan ekspor/impor JSON.</li>
+            <li>Efek: bass boost, clarity, reverb, kompresor, limiter anti-pecah, dan balance stereo.</li>
+            <li>Sumber suara: demo bawaan, file audio (playlist), dan mikrofon langsung.</li>
+            <li>Bandingkan suara asli vs hasil EQ (tahan A/B), timer tidur, dan shortcut keyboard.</li>
+            <li>Semua setelan tersimpan otomatis; ada akun lokal &amp; pengaturan tema dan bahasa.</li>
+          </ul>
         </section>
       </div>
 
@@ -1225,9 +1386,10 @@
         selectTrack(idx, true);
       }
       function renderPlaylist(){
-        var show = sourceMode === "file" && playlist.length > 0;
+        var show = playlist.length > 0;
         els.playlistWrap.hidden = !show;
         els.playlistCount.textContent = show ? playlist.length + " lagu" : "";
+        var pe = $("playlistEmpty"); if (pe) pe.style.display = show ? "none" : "block";
         els.playlistList.innerHTML = "";
         playlist.forEach(function(t, i){
           var li = document.createElement("li");
@@ -1898,7 +2060,7 @@
           lblReset: "Reset setelan", resetDesc: "Kembalikan fader, efek, tema & preset buatanmu ke awal (untuk akun yang sedang aktif).",
           btnReset: "Reset",
           aboutTitle: "Tentang aplikasi",
-          aboutText: "Aplikasi Equalizer versi 3.1 (web) — equalizer 10-band dengan preset, efek, playlist, dan akun lokal. Versi Android (APK) & PC Windows bisa diunduh dari halaman rilis GitHub:",
+          aboutText: "Aplikasi Equalizer versi 3.2 (web) — equalizer 10-band dengan menu lengkap per fitur: preset, playlist, efek, mode sistem, dan akun lokal. Versi Android (APK) & PC Windows bisa diunduh dari halaman rilis GitHub:",
           aboutLink: "Download APK & versi PC"
         },
         en: {
@@ -1921,7 +2083,7 @@
           lblReset: "Reset settings", resetDesc: "Restore faders, effects, theme & your custom presets to defaults (for the currently active account).",
           btnReset: "Reset",
           aboutTitle: "About this app",
-          aboutText: "Equalizer App version 3.1 (web) — a 10-band equalizer with presets, effects, playlist, and a local account. The Android (APK) & Windows PC versions can be downloaded from the GitHub release page:",
+          aboutText: "Equalizer App version 3.2 (web) — a 10-band equalizer with a full per-feature menu: presets, playlist, effects, system mode, and a local account. The Android (APK) & Windows PC versions can be downloaded from the GitHub release page:",
           aboutLink: "Download APK & PC version"
         }
       };
@@ -2161,6 +2323,34 @@
         toast(en ? "All settings reset" : "Semua setelan sudah direset");
       });
 
+      /* ================= MENU UTAMA ================= */
+      var menuNames = { beranda:"Beranda", preset:"Preset", playlist:"Playlist", efek:"Efek", sistem:"Mode Sistem", pengaturan:"Pengaturan", akun:"Akun", download:"Download", bantuan:"Bantuan", tentang:"Tentang" };
+      function showView(name){
+        if (!menuNames[name]) name = "beranda";
+        document.querySelectorAll("[data-view-panel]").forEach(function(p){
+          p.classList.toggle("view-off", p.getAttribute("data-view-panel") !== name);
+        });
+        document.querySelectorAll("[data-view]").forEach(function(b){
+          b.classList.toggle("active", b.getAttribute("data-view") === name);
+        });
+        $("menuCurrent").textContent = menuNames[name];
+        $("mainMenu").classList.remove("open");
+        $("menuToggle").setAttribute("aria-expanded", "false");
+        if (name === "beranda"){ paintAllFaders(); drawCurve(); }
+        window.scrollTo(0, 0);
+      }
+      document.querySelectorAll("[data-view]").forEach(function(b){
+        b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
+      });
+      $("menuToggle").addEventListener("click", function(){
+        var open = $("mainMenu").classList.toggle("open");
+        $("menuToggle").setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      $("playlistAddBtn").addEventListener("click", function(){
+        if (sourceMode !== "file") setSource("file");
+        els.fileInput.click();
+      });
+
       /* ================= INIT ================= */
       loadSession();
       restoreSettings();
@@ -2172,6 +2362,7 @@
       renderCustom();
       renderAccount();
       renderPlaylist();
+      showView("beranda");
       paintAllFaders();
       drawCurve();
       requestAnimationFrame(drawViz);

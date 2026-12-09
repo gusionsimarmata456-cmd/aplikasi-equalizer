@@ -48,8 +48,14 @@
   panel.appendChild(text);
   panel.appendChild(toggleWrap);
 
+  // v3.2 menu UI: put the toggle inside the Mode Sistem menu panel when present.
+  var sistemPanel = document.querySelector('[data-view-panel="sistem"]');
   var header = document.querySelector('header.top');
-  if (header && header.parentNode) {
+  if (sistemPanel) {
+    var head = sistemPanel.querySelector('.card-head');
+    if (head && head.nextSibling) sistemPanel.insertBefore(panel, head.nextSibling);
+    else sistemPanel.appendChild(panel);
+  } else if (header && header.parentNode) {
     header.parentNode.insertBefore(panel, header.nextSibling);
   } else {
     document.body.insertBefore(panel, document.body.firstChild);
