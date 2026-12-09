@@ -1,0 +1,22 @@
+{
+  "name": "@gusionsimarmata456-cmd/aplikasi-equalizer",
+  "version": "3.1.0",
+  "description": "Aplikasi Equalizer 10-band (web, Android APK, dan PC Windows) dengan Pengaturan dan Akun lokal",
+  "main": "web/index.html",
+  "files": [
+    "web",
+    "pc/main.js",
+    "pc/package.json",
+    "android",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gusionsimarmata456-cmd/aplikasi-equalizer.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "license": "UNLICENSED",
+  "private": false
+}
