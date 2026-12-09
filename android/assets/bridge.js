@@ -86,6 +86,8 @@
     var clarity = el('clarity') ? parseFloat(el('clarity').value) || 0 : 0;
     var reverb = el('reverbAmt') ? parseFloat(el('reverbAmt').value) || 0 : 0;
     var power = el('powerToggle') ? !!el('powerToggle').checked : true;
+    var ab = el('abBtn');
+    if (ab && (ab.classList.contains('holding') || ab.getAttribute('aria-pressed') === 'true')) power = false;
     return {
       gains: gains, preamp: preamp, bass: bass,
       clarity: clarity, reverb: reverb, power: power

@@ -10,3 +10,6 @@ Ubah `web/index.html` untuk mengubah tampilan/fitur equalizer, lalu salin file y
 
 ## Android — Mode Sistem & Latar Belakang
 Versi Android 2.0 punya Mode Sistem: foreground service menjaga equalizer tetap jalan di latar belakang, dan efek audio global Android (Equalizer, BassBoost, Virtualizer, LoudnessEnhancer pada session 0) menerapkan setelan fader ke aplikasi media lain sejauh perangkat mengizinkan. Android tidak menjamin semua aplikasi terpengaruh; hasilnya tergantung perangkat dan aplikasi.
+
+## Versi 3.0
+Penyempurnaan: setelan otomatis tersimpan, tombol A/B bypass, limiter anti-pecah, ekspor/impor preset JSON, playlist, shortcut keyboard, dan timer tidur. Android naik ke versionName 3.0 (versionCode 3), PC Windows ke 3.0.0.

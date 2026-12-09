@@ -278,7 +278,26 @@
       .vol-row label{ font-size:12px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); flex:none; }
       .vol-row .vv{ font-size:13px; font-weight:700; min-width:44px; text-align:right; }
 
+      /* ---------- playlist ---------- */
+      .playlist{ margin-top:14px; border:1px solid var(--line-soft); border-radius:12px; background:var(--panel-2); padding:10px 12px; }
+      .playlist-head{ display:flex; justify-content:space-between; gap:10px; font-size:11.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+      .playlist-list{ list-style:none; margin:8px 0 0; padding:0; max-height:176px; overflow-y:auto; display:flex; flex-direction:column; gap:4px; }
+      .pl-item{ width:100%; text-align:left; border:1px solid transparent; background:transparent; color:var(--text); font:inherit; font-size:13px; font-weight:600; padding:8px 10px; border-radius:8px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-height:36px; }
+      .pl-item:hover{ background:var(--panel-3); }
+      .pl-item.active{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+      .pl-item:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+
+      /* ---------- clip indicator & misc ---------- */
+      .clip-led{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--panel-3); border:1px solid var(--line); margin-right:6px; }
+      .clip-led.on{ background:var(--danger); border-color:var(--danger); box-shadow:0 0 9px var(--danger); }
+      .vol-row select{ font:inherit; font-size:13px; font-weight:700; color:var(--text); background:var(--panel-3); border:1px solid var(--line); border-radius:10px; padding:8px 10px; min-height:38px; cursor:pointer; }
+      .vol-row select:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+      #abBtn.holding{ background:var(--accent-2); border-color:var(--accent-2); color:#231600; }
+      .btn.holding{ background:var(--accent-2); border-color:var(--accent-2); color:#231600; }
+
       footer.note{ color:var(--faint); font-size:12.5px; line-height:1.6; text-align:center; margin-top:20px; }
+      footer.note p{ margin:0 0 6px; }
+      footer.note p:last-child{ margin-bottom:0; }
       .toast{
         position:fixed; left:50%; bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px);
         transform:translate(-50%, 16px); background:var(--panel-3); color:var(--text); border:1px solid var(--line);
@@ -341,6 +360,9 @@
           </div>
 
           <div class="transport">
+            <button type="button" class="tbtn" id="prevBtn" aria-label="Lagu sebelumnya" disabled>
+              <svg viewBox="0 0 24 24"><path d="M7 6h2.6v12H7zM19.5 6 10 12l9.5 6z"/></svg>
+            </button>
             <button type="button" class="tbtn" id="rewBtn" aria-label="Mundur 10 detik">
               <svg viewBox="0 0 24 24"><path d="M12 5V1L6 7l6 6V9a6 6 0 1 1-6 6H4a8 8 0 1 0 8-10z"/></svg>
             </button>
@@ -350,8 +372,14 @@
             <button type="button" class="tbtn" id="fwdBtn" aria-label="Maju 10 detik">
               <svg viewBox="0 0 24 24"><path d="M12 5V1l6 6-6 6V9a6 6 0 1 0 6 6h2a8 8 0 1 1-8-10z"/></svg>
             </button>
-            <button type="button" class="tbtn" id="loopBtn" aria-pressed="true" aria-label="Ulangi lagu">
+            <button type="button" class="tbtn" id="loopBtn" aria-pressed="true" aria-label="Ulangi: satu lagu">
               <svg viewBox="0 0 24 24"><path d="M17 2.5 21 6.5l-4 4V7H8a3 3 0 0 0-3 3v1H3v-1a5 5 0 0 1 5-5h9V2.5zM7 21.5 3 17.5l4-4V17h9a3 3 0 0 0 3-3v-1h2v1a5 5 0 0 1-5 5H7v2.5z"/></svg>
+            </button>
+            <button type="button" class="tbtn" id="nextBtn" aria-label="Lagu berikutnya" disabled>
+              <svg viewBox="0 0 24 24"><path d="M14.4 6H17v12h-2.6zM4.5 6 14 12l-9.5 6z"/></svg>
+            </button>
+            <button type="button" class="tbtn" id="shuffleBtn" aria-pressed="false" aria-label="Putar acak" disabled>
+              <svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 7h4l10 10h4"/><path d="M17 13.5 21 17l-4 3.5"/><path d="M3 17h4l2.6-2.6"/><path d="M14.4 9.6 17 7h4"/><path d="M17 3.5 21 7l-4 3.5"/></svg>
             </button>
             <span class="time-lab mono"><b id="curTime">0:00</b> / <span id="durTime">0:08</span></span>
           </div>
@@ -363,9 +391,14 @@
           <div class="file-row" id="fileRow">
             <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="Pilih file audio">
               <b>Klik untuk memilih file audio</b> atau seret &amp; letakkan di sini<br />
-              <span>MP3, WAV, OGG, M4A — file tidak diunggah ke mana pun.</span>
+              <span>MP3, WAV, OGG, M4A — bisa pilih beberapa file sekaligus jadi antrean putar. File tidak diunggah ke mana pun.</span>
             </div>
-            <input type="file" id="fileInput" accept="audio/*" hidden />
+            <input type="file" id="fileInput" accept="audio/*" multiple hidden />
+          </div>
+
+          <div class="playlist" id="playlistWrap" hidden>
+            <div class="playlist-head"><span>Daftar Putar</span><span class="mono" id="playlistCount"></span></div>
+            <ol class="playlist-list" id="playlistList"></ol>
           </div>
 
           <div class="mic-row" id="micRow">
@@ -378,6 +411,20 @@
             <label for="masterVol">Volume</label>
             <input type="range" class="h" id="masterVol" min="0" max="100" value="80" aria-label="Volume utama" />
             <span class="vv mono" id="masterVolVal">80%</span>
+          </div>
+
+          <div class="vol-row">
+            <label for="sleepSel">Timer Tidur</label>
+            <select id="sleepSel" aria-label="Timer tidur — musik berhenti otomatis">
+              <option value="0">Mati</option>
+              <option value="5">5 menit</option>
+              <option value="10">10 menit</option>
+              <option value="15">15 menit</option>
+              <option value="30">30 menit</option>
+              <option value="45">45 menit</option>
+              <option value="60">60 menit</option>
+            </select>
+            <span class="vv mono" id="sleepInfo" aria-live="polite"></span>
           </div>
         </section>
 
@@ -401,6 +448,7 @@
             <span class="peak-item">Puncak: <b class="mono" id="peakVal">— dB</b></span>
             <span class="peak-item">Frekuensi dominan: <b class="mono" id="domVal">— Hz</b></span>
             <span class="peak-item">Level: <b class="mono" id="rmsVal">—</b></span>
+            <span class="peak-item"><span class="clip-led" id="clipLed" aria-hidden="true"></span>Output: <b class="mono" id="clipVal">Aman</b></span>
           </div>
         </section>
 
@@ -412,6 +460,7 @@
               <p class="sub">Geser fader ke atas untuk memperkuat, ke bawah untuk melemahkan. Klik dua kali fader untuk mengembalikan ke 0 dB.</p>
             </div>
             <div class="eq-actions" style="margin-top:0">
+              <button type="button" class="btn" id="abBtn" aria-pressed="false" aria-label="Tahan tombol ini untuk mendengar suara asli tanpa EQ, lepas untuk kembali ke hasil EQ">Tahan: Suara Asli (A/B)</button>
               <button type="button" class="btn" id="flatBtn">Ratakan (Flat)</button>
               <button type="button" class="btn" id="resetBtn">Reset Semua</button>
             </div>
@@ -448,8 +497,13 @@
             <input type="text" id="customName" placeholder="Nama preset buatanmu…" maxlength="24" aria-label="Nama preset kustom" />
             <button type="button" class="btn primary" id="savePresetBtn">Simpan Setelan Ini</button>
           </div>
+          <div class="custom-row">
+            <button type="button" class="btn" id="exportBtn">Ekspor Preset (JSON)</button>
+            <button type="button" class="btn" id="importBtn">Impor Preset</button>
+            <input type="file" id="importInput" accept="application/json,.json" hidden />
+          </div>
           <div class="custom-list" id="customList"></div>
-          <p class="empty-note" id="customEmpty">Preset buatanmu akan muncul di sini selama halaman ini terbuka.</p>
+          <p class="empty-note" id="customEmpty">Preset buatanmu tersimpan otomatis di perangkat ini dan akan muncul lagi saat halaman ini dibuka kembali. Semua setelan (fader, efek, volume) juga tersimpan otomatis.</p>
         </section>
 
         <!-- FX -->
@@ -473,6 +527,13 @@
             <div class="fx-text"><b>Kompresor</b><span>Meratakan volume — bagian pelan terdengar lebih jelas, bagian keras tidak meledak.</span></div>
             <div class="fx-ctl">
               <label class="mini-switch"><input type="checkbox" id="compToggle" aria-label="Aktifkan kompresor" /></label>
+            </div>
+          </div>
+
+          <div class="fx-row">
+            <div class="fx-text"><b>Limiter Anti-Pecah</b><span>Menahan puncak suara supaya tidak clipping/distorsi — penting saat bass dinaikkan tinggi. Lampu "Clipping" di panel spektrum menyala kalau output tetap tembus.</span></div>
+            <div class="fx-ctl">
+              <label class="mini-switch"><input type="checkbox" id="limiterToggle" checked aria-label="Aktifkan limiter anti pecah" /></label>
             </div>
           </div>
 
@@ -503,7 +564,8 @@
       </div>
 
       <footer class="note">
-        Tips: mulai dari preset yang paling mendekati seleramu, lalu sesuaikan 1–2 band saja. Perubahan kecil (±2–3 dB) biasanya terdengar paling natural. Headphone atau speaker yang bagus akan membuat perbedaan tiap band jauh lebih terasa.
+        <p>Tips: mulai dari preset yang paling mendekati seleramu, lalu sesuaikan 1–2 band saja. Perubahan kecil (±2–3 dB) biasanya terdengar paling natural. Headphone atau speaker yang bagus akan membuat perbedaan tiap band jauh lebih terasa.</p>
+        <p>Shortcut keyboard: <b>Spasi</b> putar/jeda · <b>←/→</b> mundur/maju 5 detik · <b>↑/↓</b> volume · <b>1–9, 0</b> pilih preset · <b>N / P</b> lagu berikutnya/sebelumnya · tahan <b>B</b> dengar suara asli (A/B).</p>
       </footer>
     </div>
 
@@ -545,11 +607,19 @@
       var playing = false;
       var playOffset = 0;          // seconds into buffer when started/paused
       var startedAt = 0;           // ctx.currentTime at start
-      var loopOn = true;
       var vizMode = "bars";
       var customPresets = [];
       var activePreset = "Flat";
       var seeking = false;
+      /* --- penyempurnaan --- */
+      var LS_KEY = "aplikasi-equalizer:v1";
+      var playlist = [];           // [{file, name, buffer}]
+      var trackIndex = 0;
+      var shuffleOn = false;
+      var repeatMode = "one";      // one | all | off
+      var bypassHold = false;      // A/B: sedang menahan tombol suara asli
+      var clipUntil = 0, clipShown = false;
+      var sleepEndsAt = 0, sleepInt = null;
 
       /* ================= DOM ================= */
       function $(id){ return document.getElementById(id); }
@@ -557,6 +627,11 @@
         power: $("powerToggle"), powerState: $("powerState"),
         playBtn: $("playBtn"), playIcon: $("playIcon"),
         rew: $("rewBtn"), fwd: $("fwdBtn"), loop: $("loopBtn"),
+        prev: $("prevBtn"), next: $("nextBtn"), shuffle: $("shuffleBtn"),
+        playlistWrap: $("playlistWrap"), playlistList: $("playlistList"), playlistCount: $("playlistCount"),
+        sleepSel: $("sleepSel"), sleepInfo: $("sleepInfo"),
+        ab: $("abBtn"), exportBtn: $("exportBtn"), importBtn: $("importBtn"), importInput: $("importInput"),
+        limiterToggle: $("limiterToggle"), clipLed: $("clipLed"), clipVal: $("clipVal"),
         seek: $("seek"), curTime: $("curTime"), durTime: $("durTime"),
         npTitle: $("npTitle"), npArtist: $("npArtist"), status: $("statusPill"), disc: $("disc"),
         fileRow: $("fileRow"), micRow: $("micRow"), drop: $("dropZone"), fileInput: $("fileInput"),
@@ -618,6 +693,9 @@
         var wet = ctx.createGain(); wet.gain.value = 0;
         var pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
         var master = ctx.createGain(); master.gain.value = Math.pow(els.masterVol.value / 100, 1.4);
+        var limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -3; limiter.knee.value = 0; limiter.ratio.value = 20;
+        limiter.attack.value = 0.002; limiter.release.value = 0.25;
         var analyser = ctx.createAnalyser();
         analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0.82;
 
@@ -629,10 +707,10 @@
         var tail = ctx.createGain();
         dry.connect(tail); wet.connect(tail);
         if (pan) { tail.connect(pan); pan.connect(master); } else { tail.connect(master); }
-        master.connect(analyser); analyser.connect(ctx.destination);
+        master.connect(limiter); limiter.connect(analyser); analyser.connect(ctx.destination);
 
         nodes = { input:input, pre:pre, filters:filters, bass:bass, clarity:clarity,
-                  comp:comp, dry:dry, wet:wet, pan:pan, master:master, analyser:analyser };
+                  comp:comp, dry:dry, wet:wet, pan:pan, master:master, limiter:limiter, analyser:analyser };
         applyPower(); applyFx();
       }
 
@@ -646,22 +724,28 @@
         return buf;
       }
 
+      function effOn(){ return powerOn && !bypassHold; }
       function applyPower(){
         if (!nodes) return;
+        var on = effOn();
         for (var i = 0; i < nodes.filters.length; i++)
-          nodes.filters[i].gain.setTargetAtTime(powerOn ? gains[i] : 0, ctx.currentTime, 0.03);
-        nodes.pre.gain.setTargetAtTime(powerOn ? parseFloat(els.preamp.value) : 0, ctx.currentTime, 0.03);
+          nodes.filters[i].gain.setTargetAtTime(on ? gains[i] : 0, ctx.currentTime, 0.03);
+        nodes.pre.gain.setTargetAtTime(on ? parseFloat(els.preamp.value) : 0, ctx.currentTime, 0.03);
         drawCurve();
       }
       function applyBand(i){
         if (!nodes) return;
-        nodes.filters[i].gain.setTargetAtTime(powerOn ? gains[i] : 0, ctx.currentTime, 0.02);
+        nodes.filters[i].gain.setTargetAtTime(effOn() ? gains[i] : 0, ctx.currentTime, 0.02);
         drawCurve();
       }
       function applyFx(){
         if (!nodes) return;
-        nodes.bass.gain.setTargetAtTime(els.bassToggle.checked && powerOn ? 6 : 0, ctx.currentTime, 0.03);
-        nodes.clarity.gain.setTargetAtTime(powerOn ? parseFloat(els.clarity.value) : 0, ctx.currentTime, 0.03);
+        var on = effOn();
+        nodes.bass.gain.setTargetAtTime(els.bassToggle.checked && on ? 6 : 0, ctx.currentTime, 0.03);
+        nodes.clarity.gain.setTargetAtTime(on ? parseFloat(els.clarity.value) : 0, ctx.currentTime, 0.03);
+        var limOn = els.limiterToggle.checked;
+        nodes.limiter.threshold.setTargetAtTime(limOn ? -3 : 0, ctx.currentTime, 0.03);
+        nodes.limiter.ratio.setTargetAtTime(limOn ? 20 : 1, ctx.currentTime, 0.03);
         var on = els.compToggle.checked;
         nodes.comp.threshold.setTargetAtTime(on ? -18 : 0, ctx.currentTime, 0.03);
         nodes.comp.ratio.setTargetAtTime(on ? 4 : 1, ctx.currentTime, 0.03);
@@ -739,7 +823,11 @@
 
       /* ================= PLAYBACK ================= */
       function currentBuffer(){
-        return sourceMode === "file" ? fileBuffer : demoBuffer;
+        if (sourceMode === "file"){
+          if (playlist.length){ var t = playlist[trackIndex]; return t ? t.buffer : null; }
+          return fileBuffer;
+        }
+        return demoBuffer;
       }
       function currentDuration(){
         var b = currentBuffer();
@@ -757,21 +845,30 @@
         var b = currentBuffer(); if (!b) return;
         bufSource = ctx.createBufferSource();
         bufSource.buffer = b;
-        bufSource.loop = loopOn;
+        bufSource.loop = (repeatMode === "one");
         bufSource.connect(nodes.input);
         var off = offset % b.duration; if (off < 0) off = 0;
         bufSource.start(0, off);
         startedAt = ctx.currentTime; playOffset = off;
         bufSource.onended = function(){
           if (!playing) return;
-          if (!loopOn){ setPlayingUI(false); playOffset = 0; }
+          handleEnded();
         };
+      }
+      function handleEnded(){
+        if (sourceMode === "file" && playlist.length > 1){
+          if (trackIndex < playlist.length - 1){ selectTrack(trackIndex + 1, true); return; }
+          if (repeatMode === "all"){ selectTrack(0, true); return; }
+        } else if (repeatMode === "all"){
+          playOffset = 0; startBufSource(0); return;
+        }
+        setPlayingUI(false); playOffset = 0; updateSeekUI();
       }
       function positionNow(){
         if (!playing) return playOffset;
         var d = currentDuration(); if (!d) return 0;
         var p = playOffset + (ctx.currentTime - startedAt);
-        if (loopOn) return p % d;
+        if (repeatMode === "one") return p % d;
         return Math.min(p, d);
       }
       function setStatus(txt, idle){
@@ -789,6 +886,14 @@
       function play(){
         ensureCtx();
         if (sourceMode === "mic"){ startMic(); return; }
+        if (sourceMode === "file" && playlist.length && !playlist[trackIndex].buffer){
+          setStatus("Memuat lagu…", true);
+          decodeTrack(trackIndex).then(function(ok){
+            if (ok){ startBufSource(playOffset); setPlayingUI(true); }
+            else setStatus("Gagal", true);
+          });
+          return;
+        }
         var ready = function(){
           if (!currentBuffer()){ toast("Audio belum siap, tunggu sebentar ya."); return; }
           startBufSource(playOffset);
@@ -860,27 +965,98 @@
           els.npArtist.textContent = "Suara mic diproses EQ secara real-time";
           els.durTime.textContent = "—";
         }
+        if (mode === "file" && playlist.length) syncTrackUI();
+        renderPlaylist();
         setPlayingUI(false); setStatus("Siap", true);
         updateSeekUI();
         if (wasPlaying && mode !== "mic" && currentBuffer()) play();
       }
 
-      function loadFile(file){
-        if (!file) return;
+      function loadFile(file){ if (file) loadFiles([file]); }
+      function loadFiles(files){
+        var arr = Array.prototype.slice.call(files || []).filter(Boolean);
+        if (!arr.length) return;
         ensureCtx();
-        setStatus("Memuat file…", true);
-        file.arrayBuffer().then(function(ab){ return ctx.decodeAudioData(ab); })
-          .then(function(buf){
-            fileBuffer = buf; fileName = file.name;
-            playOffset = 0;
-            els.npTitle.textContent = file.name;
-            els.npArtist.textContent = "File dari perangkatmu · " + Math.round(buf.sampleRate / 100) / 10 + " kHz";
-            els.durTime.textContent = fmtTime(buf.duration);
-            setStatus("Siap", true);
-            toast("File dimuat: " + file.name);
-            if (sourceMode === "file") play();
-          })
-          .catch(function(){ toast("File tidak bisa dibaca. Coba format MP3 / WAV / OGG lain ya."); setStatus("Gagal", true); });
+        if (playing) pause();
+        playlist = arr.map(function(f){ return { file:f, name:f.name, buffer:null }; });
+        trackIndex = 0; playOffset = 0;
+        renderPlaylist();
+        setStatus("Memuat lagu…", true);
+        decodeTrack(0).then(function(ok){
+          setStatus(ok ? "Siap" : "Gagal", !ok);
+          if (ok){
+            toast(playlist.length > 1 ? playlist.length + " lagu masuk antrean putar" : "File dimuat: " + playlist[0].name);
+            if (sourceMode === "file"){ startBufSource(0); setPlayingUI(true); }
+          }
+        });
+      }
+      function decodeTrack(i){
+        var t = playlist[i]; if (!t) return Promise.resolve(false);
+        if (t.buffer){ if (i === trackIndex) syncTrackUI(); return Promise.resolve(true); }
+        return t.file.arrayBuffer()
+          .then(function(ab){ return ctx.decodeAudioData(ab); })
+          .then(function(buf){ t.buffer = buf; if (i === trackIndex) syncTrackUI(); return true; })
+          .catch(function(){ toast("File \"" + t.name + "\" tidak bisa dibaca, dilewati ya."); return false; });
+      }
+      function syncTrackUI(){
+        var t = playlist[trackIndex]; if (!t) return;
+        fileBuffer = t.buffer; fileName = t.name;
+        els.npTitle.textContent = t.name;
+        els.npArtist.textContent = playlist.length > 1
+          ? "Lagu " + (trackIndex + 1) + " dari " + playlist.length + " · File dari perangkatmu"
+          : "File dari perangkatmu";
+        if (t.buffer) els.durTime.textContent = fmtTime(t.buffer.duration);
+        renderPlaylist();
+      }
+      function selectTrack(i, autoplay){
+        if (!playlist.length) return;
+        if (playing) stopBufSource();
+        trackIndex = Math.max(0, Math.min(i, playlist.length - 1));
+        playOffset = 0;
+        syncTrackUI(); updateSeekUI();
+        if (autoplay){
+          ensureCtx();
+          decodeTrack(trackIndex).then(function(ok){
+            if (ok){ startBufSource(0); setPlayingUI(true); }
+          });
+        } else {
+          setPlayingUI(false); setStatus("Siap", true);
+        }
+      }
+      function stepTrack(dir){
+        if (sourceMode !== "file" || playlist.length < 2) return;
+        var n = playlist.length, idx;
+        if (dir > 0 && shuffleOn){ do { idx = Math.floor(Math.random() * n); } while (idx === trackIndex); }
+        else idx = trackIndex + dir;
+        if (idx < 0 || idx >= n){
+          if (repeatMode === "all") idx = (idx + n) % n;
+          else { toast(dir > 0 ? "Sudah di lagu terakhir" : "Sudah di lagu pertama"); return; }
+        }
+        selectTrack(idx, true);
+      }
+      function renderPlaylist(){
+        var show = sourceMode === "file" && playlist.length > 0;
+        els.playlistWrap.hidden = !show;
+        els.playlistCount.textContent = show ? playlist.length + " lagu" : "";
+        els.playlistList.innerHTML = "";
+        playlist.forEach(function(t, i){
+          var li = document.createElement("li");
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "pl-item" + (i === trackIndex ? " active" : "");
+          b.textContent = (i + 1) + ". " + t.name;
+          if (i === trackIndex) b.setAttribute("aria-current", "true");
+          b.addEventListener("click", function(){ selectTrack(i, true); });
+          li.appendChild(b);
+          els.playlistList.appendChild(li);
+        });
+        updateNavButtons();
+      }
+      function updateNavButtons(){
+        var multi = sourceMode === "file" && playlist.length > 1;
+        els.prev.disabled = !multi;
+        els.next.disabled = !multi;
+        els.shuffle.disabled = !multi;
       }
 
       /* ================= FADERS ================= */
@@ -1035,7 +1211,7 @@
           freqArr[k] = 20 * Math.pow(1000, x); // 20..20000 log
         }
         var totalDb = new Float32Array(N);
-        var preDb = powerOn ? parseFloat(els.preamp.value) : 0;
+        var preDb = effOn() ? parseFloat(els.preamp.value) : 0;
         for (var k2 = 0; k2 < N; k2++) totalDb[k2] = preDb;
 
         if (dummyCtx && nodes){
@@ -1043,7 +1219,7 @@
           var mArr = new Float32Array(N), pArr = new Float32Array(N);
           var all = filters.map(function(f, i){ return { f:f, on:true }; });
           all.push({ f:nodes.bass, on:els.bassToggle.checked });
-          all.push({ f:nodes.clarity, on:powerOn });
+          all.push({ f:nodes.clarity, on:effOn() });
           all.forEach(function(item){
             item.f.getFrequencyResponse(freqArr, mArr, pArr);
             for (var k3 = 0; k3 < N; k3++){
@@ -1058,7 +1234,7 @@
         } else {
           // no audio ctx yet: approximate with gaussian bumps per band
           for (var b = 0; b < FREQS.length; b++){
-            var gv = powerOn ? gains[b] : 0; if (!gv) continue;
+            var gv = effOn() ? gains[b] : 0; if (!gv) continue;
             var lc = Math.log2(FREQS[b]);
             for (var k4 = 0; k4 < N; k4++){
               var lf = Math.log2(freqArr[k4]);
@@ -1155,6 +1331,20 @@
           }
         }
         // meters
+        an.getByteTimeDomainData(timeData);
+        var tPeak = 0;
+        for (var td = 0; td < timeData.length; td++){
+          var av = Math.abs(timeData[td] - 128) / 128;
+          if (av > tPeak) tPeak = av;
+        }
+        if (tPeak > 0.99) clipUntil = Date.now() + 900;
+        var clipOn = Date.now() < clipUntil;
+        if (clipOn !== clipShown){
+          clipShown = clipOn;
+          els.clipLed.classList.toggle("on", clipOn);
+          els.clipVal.textContent = clipOn ? "Clipping!" : "Aman";
+          els.clipVal.style.color = clipOn ? "var(--danger)" : "";
+        }
         an.getByteFrequencyData(freqData);
         var peak = 0, peakIdx = 0, sumSq = 0;
         for (var m = 1; m < freqData.length; m++){
@@ -1194,11 +1384,20 @@
       els.playBtn.addEventListener("click", function(){ playing ? pause() : play(); });
       els.rew.addEventListener("click", function(){ seekTo(positionNow() - 10); });
       els.fwd.addEventListener("click", function(){ seekTo(positionNow() + 10); });
+      function repeatLabel(){ return repeatMode === "one" ? "satu lagu" : (repeatMode === "all" ? "semua lagu" : "mati"); }
       els.loop.addEventListener("click", function(){
-        loopOn = !loopOn;
-        els.loop.setAttribute("aria-pressed", loopOn ? "true" : "false");
-        if (bufSource) bufSource.loop = loopOn;
-        toast(loopOn ? "Mode ulang: aktif" : "Mode ulang: mati");
+        repeatMode = repeatMode === "one" ? "all" : (repeatMode === "all" ? "off" : "one");
+        els.loop.setAttribute("aria-pressed", repeatMode === "off" ? "false" : "true");
+        els.loop.setAttribute("aria-label", "Ulangi: " + repeatLabel());
+        if (bufSource) bufSource.loop = (repeatMode === "one");
+        toast("Ulangi: " + repeatLabel());
+      });
+      els.prev.addEventListener("click", function(){ stepTrack(-1); });
+      els.next.addEventListener("click", function(){ stepTrack(1); });
+      els.shuffle.addEventListener("click", function(){
+        shuffleOn = !shuffleOn;
+        els.shuffle.setAttribute("aria-pressed", shuffleOn ? "true" : "false");
+        toast(shuffleOn ? "Putar acak: aktif" : "Putar acak: mati");
       });
       els.seek.addEventListener("input", function(){
         seeking = true;
@@ -1224,12 +1423,12 @@
 
       els.drop.addEventListener("click", function(){ els.fileInput.click(); });
       els.drop.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); els.fileInput.click(); } });
-      els.fileInput.addEventListener("change", function(){ if (els.fileInput.files[0]) loadFile(els.fileInput.files[0]); });
+      els.fileInput.addEventListener("change", function(){ if (els.fileInput.files.length) loadFiles(els.fileInput.files); els.fileInput.value = ""; });
       ["dragenter","dragover"].forEach(function(ev){ els.drop.addEventListener(ev, function(e){ e.preventDefault(); els.drop.classList.add("over"); }); });
       ["dragleave","drop"].forEach(function(ev){ els.drop.addEventListener(ev, function(e){ e.preventDefault(); els.drop.classList.remove("over"); }); });
       els.drop.addEventListener("drop", function(e){
-        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (f) loadFile(f);
+        var fs = e.dataTransfer && e.dataTransfer.files;
+        if (fs && fs.length) loadFiles(fs);
       });
 
       els.power.addEventListener("change", function(){
@@ -1243,13 +1442,105 @@
 
       els.preamp.addEventListener("input", function(){
         els.preampVal.textContent = fmtDb(parseFloat(els.preamp.value));
-        if (nodes && powerOn) nodes.pre.gain.setTargetAtTime(parseFloat(els.preamp.value), ctx.currentTime, 0.03);
+        if (nodes && effOn()) nodes.pre.gain.setTargetAtTime(parseFloat(els.preamp.value), ctx.currentTime, 0.03);
         drawCurve();
       });
       els.masterVol.addEventListener("input", function(){
         els.masterVolVal.textContent = els.masterVol.value + "%";
         if (nodes) nodes.master.gain.setTargetAtTime(Math.pow(els.masterVol.value / 100, 1.4), ctx.currentTime, 0.03);
       });
+      /* ---------- A/B bypass (tahan untuk suara asli) ---------- */
+      function setBypass(on){
+        if (bypassHold === on) return;
+        bypassHold = on;
+        els.ab.classList.toggle("holding", on);
+        els.ab.setAttribute("aria-pressed", on ? "true" : "false");
+        applyPower(); applyFx();
+      }
+      els.ab.addEventListener("pointerdown", function(e){ e.preventDefault(); setBypass(true); });
+      ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+        els.ab.addEventListener(ev, function(){ setBypass(false); });
+      });
+      els.ab.addEventListener("keydown", function(e){ if ((e.key === " " || e.key === "Enter") && !e.repeat){ e.preventDefault(); setBypass(true); } });
+      els.ab.addEventListener("keyup", function(e){ if (e.key === " " || e.key === "Enter"){ e.preventDefault(); setBypass(false); } });
+
+      els.limiterToggle.addEventListener("change", function(){
+        if (nodes) applyFx();
+        toast(els.limiterToggle.checked ? "Limiter anti-pecah aktif" : "Limiter mati — hati-hati, suara bisa pecah");
+      });
+
+      /* ---------- timer tidur ---------- */
+      els.sleepSel.addEventListener("change", function(){
+        var min = parseInt(els.sleepSel.value, 10);
+        if (sleepInt){ clearInterval(sleepInt); sleepInt = null; }
+        if (!min){ sleepEndsAt = 0; els.sleepInfo.textContent = ""; return; }
+        sleepEndsAt = Date.now() + min * 60000;
+        toast("Timer tidur: musik berhenti dalam " + min + " menit");
+        sleepInt = setInterval(function(){
+          var left = sleepEndsAt - Date.now();
+          if (left <= 0){
+            clearInterval(sleepInt); sleepInt = null;
+            els.sleepInfo.textContent = ""; els.sleepSel.value = "0";
+            sleepStop();
+            return;
+          }
+          var s = Math.ceil(left / 1000);
+          els.sleepInfo.textContent = "Berhenti dlm " + Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
+        }, 500);
+      });
+      function sleepStop(){
+        toast("Timer tidur selesai — musik berhenti. Selamat beristirahat.");
+        if (nodes && ctx){
+          var target = Math.pow(parseFloat(els.masterVol.value) / 100, 1.4);
+          nodes.master.gain.setTargetAtTime(0.0001, ctx.currentTime, 1.1);
+          setTimeout(function(){
+            if (playing) pause();
+            if (nodes) nodes.master.gain.setTargetAtTime(target, ctx.currentTime, 0.15);
+          }, 4200);
+        } else if (playing) pause();
+      }
+
+      /* ---------- ekspor / impor preset JSON ---------- */
+      els.exportBtn.addEventListener("click", function(){
+        var data = {
+          app: "Aplikasi Equalizer", version: 1,
+          exported: new Date().toISOString(),
+          current: { name: "Setelan saat ini", v: gains.slice() },
+          presets: customPresets
+        };
+        var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "preset-equalizer.json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+        toast("Preset diekspor sebagai file JSON");
+      });
+      els.importBtn.addEventListener("click", function(){ els.importInput.click(); });
+      els.importInput.addEventListener("change", function(){
+        var f = els.importInput.files[0]; els.importInput.value = "";
+        if (!f) return;
+        f.text().then(function(txt){
+          var data = JSON.parse(txt);
+          var list = [];
+          if (data && Array.isArray(data.presets)) list = list.concat(data.presets);
+          if (data && data.current && Array.isArray(data.current.v)) list.push(data.current);
+          var added = 0;
+          list.forEach(function(p){
+            if (p && typeof p.name === "string" && Array.isArray(p.v) && p.v.length === FREQS.length){
+              var vals = p.v.map(function(v){
+                var n = parseFloat(v);
+                return isNaN(n) ? 0 : Math.max(MIN_DB, Math.min(MAX_DB, n));
+              });
+              customPresets.push({ name: p.name.slice(0, 24) || "Preset impor", v: vals });
+              added++;
+            }
+          });
+          renderCustom();
+          toast(added ? added + " preset berhasil diimpor" : "Tidak ada preset yang valid di file itu");
+        }).catch(function(){ toast("File JSON tidak valid, impor dibatalkan."); });
+      });
+
       els.bassToggle.addEventListener("change", function(){ ensureCtx(); applyFx(); toast(els.bassToggle.checked ? "Bass Boost aktif (+6 dB)" : "Bass Boost mati"); });
       els.compToggle.addEventListener("change", function(){ ensureCtx(); applyFx(); toast(els.compToggle.checked ? "Kompresor aktif" : "Kompresor mati"); });
       els.reverb.addEventListener("input", function(){
@@ -1273,7 +1564,7 @@
         els.clarity.value = 0; els.clarityVal.textContent = "0.0 dB"; paintRange(els.clarity);
         els.reverb.value = 0; els.reverbVal.textContent = "0%"; paintRange(els.reverb);
         els.balance.value = 0; els.balanceVal.textContent = "Tengah"; paintRange(els.balance);
-        els.bassToggle.checked = false; els.compToggle.checked = false;
+        els.bassToggle.checked = false; els.compToggle.checked = false; els.limiterToggle.checked = true;
         if (nodes){ applyPower(); applyFx(); }
         toast("Semua setelan direset");
       });
@@ -1289,21 +1580,111 @@
 
       window.addEventListener("resize", function(){ paintAllFaders(); drawCurve(); });
       if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawCurve);
+      function setMasterVol(v){
+        v = Math.max(0, Math.min(100, Math.round(v)));
+        els.masterVol.value = v;
+        els.masterVolVal.textContent = v + "%";
+        paintRange(els.masterVol);
+        if (nodes) nodes.master.gain.setTargetAtTime(Math.pow(v / 100, 1.4), ctx.currentTime, 0.03);
+      }
       document.addEventListener("keydown", function(e){
-        if (e.code === "Space" && !/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName) && !document.activeElement.classList.contains("fader")){
-          e.preventDefault(); playing ? pause() : play();
+        var ae = document.activeElement;
+        var tag = ae ? ae.tagName : "";
+        if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+        var onFader = !!(ae && ae.classList && ae.classList.contains("fader"));
+        if ((e.key === "b" || e.key === "B") && !e.repeat){ setBypass(true); return; }
+        if (e.code === "Space" && tag !== "BUTTON" && !onFader){
+          e.preventDefault(); playing ? pause() : play(); return;
+        }
+        if (onFader || (ae && ae.type === "range")) return;
+        if (e.key === "ArrowUp"){ e.preventDefault(); setMasterVol(parseFloat(els.masterVol.value) + 5); }
+        else if (e.key === "ArrowDown"){ e.preventDefault(); setMasterVol(parseFloat(els.masterVol.value) - 5); }
+        else if (e.key === "ArrowRight"){ if (sourceMode !== "mic" && ctx) seekTo(positionNow() + 5); }
+        else if (e.key === "ArrowLeft"){ if (sourceMode !== "mic" && ctx) seekTo(positionNow() - 5); }
+        else if (e.key === "n" || e.key === "N"){ stepTrack(1); }
+        else if (e.key === "p" || e.key === "P"){ stepTrack(-1); }
+        else if (/^[0-9]$/.test(e.key)){
+          var idx = e.key === "0" ? 9 : parseInt(e.key, 10) - 1;
+          if (PRESETS[idx]) applyPreset(PRESETS[idx].name, PRESETS[idx].v);
         }
       });
+      document.addEventListener("keyup", function(e){
+        if (e.key === "b" || e.key === "B") setBypass(false);
+      });
+
+      /* ================= SIMPAN & PULIHKAN SETELAN ================= */
+      function saveSettings(){
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify({
+            gains: gains, preset: activePreset, power: powerOn,
+            preamp: els.preamp.value, vol: els.masterVol.value,
+            bass: els.bassToggle.checked, comp: els.compToggle.checked,
+            limiter: els.limiterToggle.checked,
+            reverb: els.reverb.value, balance: els.balance.value, clarity: els.clarity.value,
+            viz: vizMode, repeat: repeatMode, custom: customPresets
+          }));
+        } catch(e){}
+      }
+      function restoreSettings(){
+        var s = null;
+        try { var raw = localStorage.getItem(LS_KEY); if (raw) s = JSON.parse(raw); } catch(e){}
+        if (!s) return;
+        if (Array.isArray(s.gains) && s.gains.length === FREQS.length)
+          s.gains.forEach(function(v, i){ if (typeof v === "number" && isFinite(v)) gains[i] = Math.max(MIN_DB, Math.min(MAX_DB, v)); });
+        if (Array.isArray(s.custom))
+          customPresets = s.custom.filter(function(p){
+            return p && typeof p.name === "string" && Array.isArray(p.v) && p.v.length === FREQS.length;
+          }).map(function(p){ return { name: p.name.slice(0, 24), v: p.v.slice() }; });
+        if (typeof s.preset === "string") activePreset = s.preset;
+        if (typeof s.power === "boolean"){
+          powerOn = s.power;
+          els.power.checked = powerOn;
+          els.powerState.textContent = powerOn ? "AKTIF" : "MATI";
+          els.powerState.classList.toggle("off", !powerOn);
+        }
+        if (s.preamp !== undefined && isFinite(parseFloat(s.preamp))){ els.preamp.value = s.preamp; els.preampVal.textContent = fmtDb(parseFloat(s.preamp)); }
+        if (s.vol !== undefined && isFinite(parseFloat(s.vol))){ els.masterVol.value = s.vol; els.masterVolVal.textContent = Math.round(parseFloat(s.vol)) + "%"; }
+        if (typeof s.bass === "boolean") els.bassToggle.checked = s.bass;
+        if (typeof s.comp === "boolean") els.compToggle.checked = s.comp;
+        if (typeof s.limiter === "boolean") els.limiterToggle.checked = s.limiter;
+        if (s.reverb !== undefined && isFinite(parseFloat(s.reverb))){ els.reverb.value = s.reverb; els.reverbVal.textContent = Math.round(parseFloat(s.reverb)) + "%"; }
+        if (s.balance !== undefined && isFinite(parseFloat(s.balance))){
+          els.balance.value = s.balance;
+          var bv = parseInt(s.balance, 10);
+          els.balanceVal.textContent = bv === 0 ? "Tengah" : (bv < 0 ? "Kiri " + Math.abs(bv) : "Kanan " + bv);
+        }
+        if (s.clarity !== undefined && isFinite(parseFloat(s.clarity))){ els.clarity.value = s.clarity; els.clarityVal.textContent = fmtDb(parseFloat(s.clarity)); }
+        if (s.viz){
+          vizMode = s.viz;
+          document.querySelectorAll("[data-viz]").forEach(function(b){
+            b.setAttribute("aria-pressed", b.getAttribute("data-viz") === vizMode ? "true" : "false");
+          });
+        }
+        if (s.repeat && (s.repeat === "one" || s.repeat === "all" || s.repeat === "off")){
+          repeatMode = s.repeat;
+          els.loop.setAttribute("aria-pressed", repeatMode === "off" ? "false" : "true");
+          els.loop.setAttribute("aria-label", "Ulangi: " + repeatLabel());
+        }
+        document.querySelectorAll("input[type=range].h").forEach(paintRange);
+      }
 
       /* ================= INIT ================= */
+      restoreSettings();
       buildFaders();
       buildPresets();
+      document.querySelectorAll("#presetGrid button").forEach(function(b){
+        b.setAttribute("aria-pressed", activePreset !== "Kustom" && b.textContent.indexOf(activePreset) === 0 ? "true" : "false");
+      });
       renderCustom();
+      renderPlaylist();
       paintAllFaders();
       drawCurve();
       requestAnimationFrame(drawViz);
       // repaint faders once fonts/layout settle
       setTimeout(function(){ paintAllFaders(); drawCurve(); }, 120);
+      // simpan otomatis semua setelan
+      setInterval(saveSettings, 3000);
+      window.addEventListener("pagehide", saveSettings);
     })();
     </script>
   </body>
